@@ -1137,29 +1137,6 @@
             };
         }
 
-        function toSupabaseRow(game) {
-            return {
-                id: String(game.id),
-                title: String(game.title || 'Chưa đặt tên'),
-                author_name: String(game.authorName || 'Ẩn danh'),
-                author_id: String(game.authorId || authorId),
-                player_id: String(game.playerId || getOrCreatePlayerId()),
-                cover_image: String(game.coverImage || ''),
-                category: String(game.category || 'Khác'),
-                visibility: String(game.visibility || 'public'),
-                description: String(game.description || ''),
-                allow_source_view: Boolean(game.allowSourceView),
-                show_memory: game.showMemory !== false,
-                mobile_support: game.mobileSupport !== false,
-                recorded: Boolean(game.recorded),
-                code: String(game.code || ''),
-                plays: Math.max(0, Number(game.plays) || 0),
-                likes: Math.max(0, Number(game.likes) || 0),
-                created_at: new Date(game.createdAt || Date.now()).toISOString(),
-                updated_at: new Date(game.updatedAt || Date.now()).toISOString()
-            };
-        }
-
         function splitGamesByVisibility(allGames) {
             const valid = (Array.isArray(allGames) ? allGames : []).filter(g => g && g.id && !String(g.title || '').startsWith('[PLAYER_SYNC]'));
             adminAllGames = valid;
@@ -2540,9 +2517,18 @@
                 saveLocalFallback(allGames);
                 splitGamesByVisibility(allGames);
                 renderGames();
-                if (obj.visibility === 'public') await upsertGamesToSupabase(obj).catch(() => {});
+                if (obj.visibility === 'public') {
+    		    try {
+       		        await upsertGamesToSupabase(obj);
+    		    } catch (syncErr) {
+       		        console.error('Supabase upsert error:', syncErr);
+       		        if (errEl) errEl.textContent = 'Đã lưu trên máy nhưng lỗi đăng lên Supabase: ' + (syncErr.message || 'Kiểm tra RLS/kết nối');
+       		        showToast('Lỗi đồng bộ lên Supabase! Xem chi tiết ở thanh dưới.', 'error');
+       		        return;
+       		    }
+                }	
                 closeEditorModal();
-                showToast('Đã lưu trò chơi!', 'success');
+                showToast(obj.visibility === 'public' ? 'Đã xuất bản trò chơi lên Supabase!' : 'Đã lưu trò chơi riêng tư!', 'success');
             } catch (err) {
                 if (errEl) errEl.textContent = 'Không thể lưu trò chơi. Vui lòng thử lại.';
             } finally {
