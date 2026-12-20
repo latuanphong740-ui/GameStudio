@@ -578,8 +578,8 @@
                     <div class="flex-1 flex flex-col min-h-[260px]">
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                             <div class="flex items-center gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800">
-                                <button type="button" id="mode-single-btn" onclick="setCodeMode('single')" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-600 text-white">1 File HTML</button>
-                                <button type="button" id="mode-split-btn" onclick="setCodeMode('split')" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-400 hover:text-white">Tách HTML / CSS / JS</button>
+                                <button type="button" id="mode-single-btn" onclick="setCodeMode('single')" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-600 text-white transition-colors">1 File HTML</button>
+                                <button type="button" id="mode-split-btn" onclick="setCodeMode('split')" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-400 hover:text-white transition-colors">Tách HTML / CSS / JS</button>
                             </div>
                             <div class="flex items-center gap-2">
                                 <span id="editor-memory-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 font-mono text-[11px] text-emerald-300">
@@ -665,27 +665,26 @@
             </div>
 
             <div class="flex justify-end gap-2">
-                <button type="button" onclick="closeCoverCropModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">Hủy</button>
                 <button type="button" onclick="applyCroppedCover()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white">Áp dụng ảnh</button>
             </div>
         </div>
     </div>
 
     <!-- MODAL CẢNH BÁO DI ĐỘNG -->
-    <div id="mobile-warning-modal" class="fixed inset-0 z-[70] hidden bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+    <div id="mobile-warning-modal" class="fixed inset-0 z-[95] hidden bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-sm w-full p-6 shadow-2xl relative z-10">
             <h3 class="text-base font-bold text-white mb-1.5">Thông báo thiết bị di động</h3>
             <p class="text-sm text-slate-300 mb-6">Trò này chưa hỗ trợ trên thiết bị di động, bạn có muốn tiếp tục không?</p>
             <div class="flex justify-end gap-2.5">
-                <button type="button" onclick="cancelMobileWarning()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">Không, quay lại</button>
-                <button type="button" onclick="confirmMobileWarning()" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold">Tiếp tục chơi</button>
+                <button type="button" id="mobile-warn-cancel-btn" onclick="cancelMobileWarning()" ontouchend="event.preventDefault(); cancelMobileWarning();" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 text-xs font-semibold cursor-pointer">Không, quay lại</button>
+                <button type="button" id="mobile-warn-confirm-btn" onclick="confirmMobileWarning()" ontouchend="event.preventDefault(); confirmMobileWarning();" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 text-xs font-bold cursor-pointer">Tiếp tục chơi</button>
             </div>
         </div>
     </div>
 
     <!-- MODAL 2: TRÌNH CHƠI GAME -->
-    <div id="player-modal" class="fixed inset-0 z-[60] hidden bg-slate-950 flex flex-col overflow-hidden overscroll-none">
-        <div id="player-container" class="bg-slate-950 w-full h-full flex flex-col overflow-hidden">
+    <div id="player-modal" class="fixed inset-0 z-[60] hidden bg-slate-950 flex flex-col h-[100dvh] w-full overflow-hidden overscroll-none">
+        <div id="player-container" class="bg-slate-950 w-full h-full flex flex-col min-h-0 overflow-hidden">
             <div id="player-topbar" class="px-3 sm:px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
                 <div class="flex items-center gap-2 min-w-0">
                     <h2 id="player-title" class="font-bold text-sm sm:text-base text-white truncate">Tên trò chơi</h2>
@@ -712,7 +711,7 @@
                 </div>
             </div>
 
-            <div class="flex-1 relative bg-black overflow-hidden touch-none">
+            <div class="flex-1 min-h-0 relative bg-black overflow-hidden touch-none">
                 <div id="player-perf-hud" class="hidden pointer-events-none absolute top-2.5 left-2.5 z-20 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-emerald-500/30 font-mono text-[11px] text-emerald-300 items-center gap-2">
                     <span>FPS: <strong id="hud-fps-val" class="text-white">60</strong></span>
                     <span class="text-slate-600">|</span>
@@ -722,7 +721,7 @@
                 <iframe id="game-player-iframe"
                     sandbox="allow-scripts allow-pointer-lock allow-same-origin allow-forms allow-modals allow-popups"
                     allow="autoplay; fullscreen; gamepad; accelerometer; gyroscope"
-                    class="w-full h-full border-0 block"></iframe>
+                    class="absolute inset-0 w-full h-full border-0 block"></iframe>
 
                 <div id="source-viewer-panel" class="hidden absolute inset-0 bg-slate-950 flex flex-col p-3 z-30">
                     <div class="flex items-center justify-between mb-2">
@@ -748,7 +747,6 @@
             <input type="password" id="admin-password-input" onkeydown="if(event.key==='Enter') verifyAdminPassword()" placeholder="Nhập mật khẩu..." class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white mb-2">
             <p id="admin-auth-error" class="text-xs text-rose-400 mb-3 hidden">Mật khẩu không chính xác.</p>
             <div class="flex justify-end gap-2">
-                <button type="button" onclick="closeAdminSecretModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">Đóng</button>
                 <button type="button" onclick="verifyAdminPassword()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-bold text-slate-950">Mở khóa</button>
             </div>
         </div>
@@ -865,6 +863,608 @@
         const PLAYER_ID_KEY = "vietgame_player_id_v1";
         const PLAYER_PROFILES_KEY = "vietgame_player_profiles_v1";
 
+        function getOrCreateAuthorId() {
+            let id = localStorage.getItem(STORAGE_KEYS.AUTHOR_ID);
+            if (!id) {
+                id = 'author_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 8);
+                localStorage.setItem(STORAGE_KEYS.AUTHOR_ID, id);
+            }
+            return id;
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '').replace(/[&<>"']/g, ch => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            }[ch]));
+        }
+
+        function escapeAttr(str) {
+            return escapeHtml(str).replace(/`/g, '&#96;');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const styles = {
+                success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+                error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+                info: 'bg-slate-900/95 border-indigo-500/50 text-slate-100'
+            };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-xl backdrop-blur-md transition-all duration-300 ${styles[type] || styles.info}`;
+            el.textContent = String(message || '');
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(6px)';
+                setTimeout(() => el.remove(), 300);
+            }, 3000);
+        }
+
+        function getActiveSupabaseUrl() {
+            return (localStorage.getItem(STORAGE_KEYS.SUPABASE_URL) || DEFAULT_SUPABASE_URL).replace(/\/+$/, '');
+        }
+
+        function getActivePublishableKey() {
+            return localStorage.getItem(STORAGE_KEYS.PUBLISHABLE_KEY) || DEFAULT_SUPABASE_PUBLISHABLE_KEY;
+        }
+
+        function getActiveStorageBucket() {
+            return localStorage.getItem(STORAGE_KEYS.STORAGE_BUCKET) || DEFAULT_STORAGE_BUCKET;
+        }
+
+        function getRestEndpoint(query = '') {
+            return `${getActiveSupabaseUrl()}/rest/v1/${SUPABASE_TABLE}${query}`;
+        }
+
+        function buildSupabaseHeaders(isJson = true, prefer = '') {
+            const key = getActivePublishableKey();
+            const headers = {
+                apikey: key,
+                Authorization: `Bearer ${key}`
+            };
+            if (isJson) headers['Content-Type'] = 'application/json';
+            if (prefer) headers['Prefer'] = prefer;
+            return headers;
+        }
+
+        async function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            try {
+                return await fetch(url, { ...options, signal: controller.signal });
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        function updateSyncStatus(state, text) {
+            const dot = document.getElementById('sync-dot');
+            const label = document.getElementById('sync-status-text');
+            if (label) label.textContent = text;
+            if (dot) {
+                dot.className = state === 'synced'
+                    ? 'w-2 h-2 rounded-full bg-emerald-400'
+                    : (state === 'syncing' ? 'w-2 h-2 rounded-full bg-sky-400 animate-pulse' : 'w-2 h-2 rounded-full bg-amber-400');
+            }
+        }
+
+        function readStorageIdSet(key) {
+            try {
+                const arr = JSON.parse(localStorage.getItem(key) || '[]');
+                return new Set(Array.isArray(arr) ? arr.map(String) : []);
+            } catch (_) {
+                return new Set();
+            }
+        }
+
+        function addIdToStorageSet(key, id) {
+            const set = readStorageIdSet(key);
+            set.add(String(id));
+            localStorage.setItem(key, JSON.stringify(Array.from(set)));
+        }
+
+        function removeIdFromStorageSet(key, id) {
+            const set = readStorageIdSet(key);
+            set.delete(String(id));
+            localStorage.setItem(key, JSON.stringify(Array.from(set)));
+        }
+
+        function hasLikedGame(id) {
+            return readStorageIdSet(STORAGE_KEYS.LIKED_GAMES).has(String(id));
+        }
+
+        function isMemberBanned(id) {
+            return readStorageIdSet(BANNED_MEMBERS_KEY).has(String(id));
+        }
+
+        function getMemberRole(id) {
+            try {
+                const map = JSON.parse(localStorage.getItem(MEMBER_ROLES_KEY) || '{}');
+                return map[String(id)] || 'Member';
+            } catch (_) {
+                return 'Member';
+            }
+        }
+
+        function isGameRecorded(game) {
+            if (!game) return false;
+            return Boolean(game.recorded) || readStorageIdSet(STORAGE_KEYS.RECORDED_GAMES).has(String(game.id));
+        }
+
+        function setGameRecordedLocal(id, recorded) {
+            if (recorded) addIdToStorageSet(STORAGE_KEYS.RECORDED_GAMES, id);
+            else removeIdFromStorageSet(STORAGE_KEYS.RECORDED_GAMES, id);
+        }
+
+        function formatMemoryBytes(bytes) {
+            const b = Math.max(0, Number(bytes) || 0);
+            if (b < 1024) return `${b} B`;
+            if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`;
+            return `${(b / (1024 * 1024)).toFixed(2)} MB`;
+        }
+
+        function computeCodeMemoryStats(code) {
+            const str = String(code || '');
+            const bytes = new TextEncoder().encode(str).length;
+            const lines = str ? str.split(/\r\n|\r|\n/).length : 0;
+            return { bytes, lines, formattedBytes: formatMemoryBytes(bytes) };
+        }
+
+        function readLocalGamesArray() {
+            try {
+                const arr = JSON.parse(localStorage.getItem(STORAGE_KEYS.LOCAL_GAMES) || '[]');
+                return Array.isArray(arr) ? arr : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function saveLocalFallback(games) {
+            try {
+                localStorage.setItem(STORAGE_KEYS.LOCAL_GAMES, JSON.stringify(Array.isArray(games) ? games : []));
+            } catch (_) {}
+        }
+
+        function isOwnedByCurrentUser(game) {
+            if (!game || (game.title && String(game.title).startsWith('[PLAYER_SYNC]'))) return false;
+            if (!game.authorId || game.authorId === 'system_sample' || String(game.authorId) !== String(authorId)) return false;
+            const pid = getOrCreatePlayerId();
+            if (game.playerId && pid && String(game.playerId) !== pid) return false;
+            return true;
+        }
+
+        function formatRelativeTimeVi(ts) {
+            const n = Number(ts);
+            if (!n || isNaN(n)) return 'Vừa xong';
+            const diff = Math.max(0, Date.now() - n);
+            if (diff < 60000) return 'Vừa xong';
+            if (diff < 3600000) return `${Math.floor(diff / 60000)} phút trước`;
+            if (diff < 86400000) return `${Math.floor(diff / 3600000)} giờ trước`;
+            const d = Math.floor(diff / 86400000);
+            if (d <= 31) return `${d} ngày trước`;
+            const m = Math.floor(d / 31);
+            if (m <= 12) return `${m} tháng trước`;
+            return `${Math.floor(m / 12)} năm trước`;
+        }
+
+        function encodeDescriptionMeta(desc, allowSourceView, showMemory, mobileSupport, updatedAt, recorded = false) {
+            const cleanDesc = String(desc || '');
+            return `[ALLOW_CODE:${allowSourceView ? '1' : '0'}][SHOW_MEM:${showMemory !== false ? '1' : '0'}][MOBILE:${mobileSupport !== false ? '1' : '0'}][REC:${recorded ? '1' : '0'}][UPD:${Number(updatedAt || Date.now())}] ${cleanDesc}`;
+        }
+
+        function parseDescriptionMeta(rawDesc, fallbackCreatedAt) {
+            let text = String(rawDesc || '');
+            let allowSourceView = false, showMemory = true, mobileSupport = true, recorded = false;
+            let updatedAt = Number(fallbackCreatedAt || Date.now());
+            const m1 = text.match(/^\[ALLOW_CODE:(0|1)\]/); if (m1) { allowSourceView = m1[1] === '1'; text = text.slice(m1[0].length); }
+            const m2 = text.match(/^\[SHOW_MEM:(0|1)\]/); if (m2) { showMemory = m2[1] === '1'; text = text.slice(m2[0].length); }
+            const m3 = text.match(/^\[MOBILE:(0|1)\]/); if (m3) { mobileSupport = m3[1] === '1'; text = text.slice(m3[0].length); }
+            const m4 = text.match(/^\[REC:(0|1)\]/); if (m4) { recorded = m4[1] === '1'; text = text.slice(m4[0].length); }
+            const m5 = text.match(/^\[UPD:(\d+)\]/); if (m5) { updatedAt = Number(m5[1]) || updatedAt; text = text.slice(m5[0].length); }
+            return { allowSourceView, showMemory, mobileSupport, recorded, updatedAt, description: text.replace(/^\s+/, '') };
+        }
+
+        function encodeMetaFull(game) {
+            const recFlag = Boolean(game && game.recorded === true);
+            const base = encodeDescriptionMeta(game.description, game.allowSourceView, game.showMemory, game.mobileSupport, game.updatedAt || game.createdAt, recFlag);
+            const cleanPid = String(game.playerId || (String(game.authorId || '') === String(authorId) ? getOrCreatePlayerId() : '')).slice(0, MAX_PLAYER_ID_LEN);
+            const cleanCov = String(game.coverImage || '').trim();
+            const pidPart = cleanPid ? `[PID:${cleanPid}]` : '';
+            const covPart = cleanCov ? `[COV:${encodeURIComponent(cleanCov)}]` : '';
+            return `${pidPart}${covPart}${base}`;
+        }
+
+        function parseMetaFull(rawDesc, fallbackCreatedAt) {
+            let text = String(rawDesc || '');
+            let playerId = '';
+            const pm = text.match(/^\[PID:([^\]]{1,40})\]/);
+            if (pm) { playerId = pm[1]; text = text.slice(pm[0].length); }
+            let coverImage = '';
+            const cm = text.match(/^\[COV:([^\]]+)\]/);
+            if (cm) {
+                try { coverImage = decodeURIComponent(cm[1]); } catch (_) { coverImage = cm[1]; }
+                text = text.slice(cm[0].length);
+            }
+            const base = parseDescriptionMeta(text, fallbackCreatedAt);
+            return { ...base, playerId, coverImage };
+        }
+
+        function fromSupabaseRow(row) {
+            if (!row || typeof row !== 'object') return null;
+            const created = row.created_at ? (isNaN(Number(row.created_at)) ? new Date(row.created_at).getTime() : Number(row.created_at)) : Date.now();
+            const parsed = parseMetaFull(row.description, created);
+            const localRec = readStorageIdSet(STORAGE_KEYS.RECORDED_GAMES).has(String(row.id));
+            return {
+                id: String(row.id || ''),
+                title: String(row.title || 'Chưa đặt tên'),
+                authorName: String(row.author_name || row.authorName || 'Ẩn danh'),
+                authorId: String(row.author_id || row.authorId || ''),
+                playerId: String(row.player_id || row.playerId || parsed.playerId || ''),
+                coverImage: String(row.cover_image || row.coverImage || parsed.coverImage || ''),
+                category: String(row.category || 'Arcade'),
+                visibility: row.visibility === 'private' ? 'private' : 'public',
+                description: parsed.description,
+                allowSourceView: Boolean(row.allow_source_view ?? row.allowSourceView ?? parsed.allowSourceView),
+                showMemory: (row.show_memory ?? row.showMemory) !== undefined ? (row.show_memory ?? row.showMemory) !== false : parsed.showMemory,
+                mobileSupport: (row.mobile_support ?? row.mobileSupport) !== undefined ? (row.mobile_support ?? row.mobileSupport) !== false : parsed.mobileSupport,
+                recorded: Boolean(row.recorded ?? parsed.recorded ?? localRec),
+                code: String(row.code || ''),
+                plays: Number(row.plays || 0),
+                likes: Number(row.likes || 0),
+                createdAt: created,
+                updatedAt: parsed.updatedAt || created
+            };
+        }
+
+        function toSupabaseRow(game) {
+            return {
+                id: String(game.id),
+                title: String(game.title || 'Chưa đặt tên'),
+                author_name: String(game.authorName || 'Ẩn danh'),
+                author_id: String(game.authorId || authorId),
+                category: String(game.category || 'Arcade'),
+                visibility: game.visibility === 'private' ? 'private' : 'public',
+                description: encodeMetaFull(game),
+                code: String(game.code || ''),
+                plays: Math.max(0, Number(game.plays) || 0),
+                likes: Math.max(0, Number(game.likes) || 0),
+                created_at: Number(game.createdAt || Date.now())
+            };
+        }
+
+        function toSupabaseRow(game) {
+            return {
+                id: String(game.id),
+                title: String(game.title || 'Chưa đặt tên'),
+                author_name: String(game.authorName || 'Ẩn danh'),
+                author_id: String(game.authorId || authorId),
+                player_id: String(game.playerId || getOrCreatePlayerId()),
+                cover_image: String(game.coverImage || ''),
+                category: String(game.category || 'Khác'),
+                visibility: String(game.visibility || 'public'),
+                description: String(game.description || ''),
+                allow_source_view: Boolean(game.allowSourceView),
+                show_memory: game.showMemory !== false,
+                mobile_support: game.mobileSupport !== false,
+                recorded: Boolean(game.recorded),
+                code: String(game.code || ''),
+                plays: Math.max(0, Number(game.plays) || 0),
+                likes: Math.max(0, Number(game.likes) || 0),
+                created_at: new Date(game.createdAt || Date.now()).toISOString(),
+                updated_at: new Date(game.updatedAt || Date.now()).toISOString()
+            };
+        }
+
+        function splitGamesByVisibility(allGames) {
+            const valid = (Array.isArray(allGames) ? allGames : []).filter(g => g && g.id && !String(g.title || '').startsWith('[PLAYER_SYNC]'));
+            adminAllGames = valid;
+            publicGames = valid.filter(g => g.visibility === 'public');
+            privateGames = valid.filter(g => isOwnedByCurrentUser(g));
+
+            const myCount = privateGames.length;
+            const likedCount = getLikedGamesList().length;
+            const navBadge = document.getElementById('my-games-count');
+            const mobBadge = document.getElementById('mobile-my-games-count');
+            const subCreated = document.getElementById('my-created-subcount');
+            const subLiked = document.getElementById('my-liked-subcount');
+            if (navBadge) navBadge.textContent = String(myCount);
+            if (mobBadge) mobBadge.textContent = String(myCount);
+            if (subCreated) subCreated.textContent = String(myCount);
+            if (subLiked) subLiked.textContent = String(likedCount);
+        }
+
+        function getLikedGamesList() {
+            const likedSet = readStorageIdSet(STORAGE_KEYS.LIKED_GAMES);
+            const map = new Map();
+            [...adminAllGames, ...publicGames, ...privateGames, ...readLocalGamesArray()].forEach(g => {
+                if (g && likedSet.has(String(g.id))) map.set(String(g.id), g);
+            });
+            return Array.from(map.values());
+        }
+
+        function setCoverPreviewUi(target, dataUrl) {
+            const prefix = target === 'admin' ? 'adm' : 'editor';
+            const hiddenInput = document.getElementById(target === 'admin' ? 'adm-cover-data' : 'game-cover-data');
+            const imgEl = document.getElementById(`${prefix}-cover-img`);
+            const placeholderEl = document.getElementById(`${prefix}-cover-placeholder`);
+            if (hiddenInput) hiddenInput.value = dataUrl || '';
+            if (imgEl && placeholderEl) {
+                if (dataUrl) {
+                    imgEl.src = dataUrl;
+                    imgEl.classList.remove('hidden');
+                    placeholderEl.classList.add('hidden');
+                } else {
+                    imgEl.src = '';
+                    imgEl.classList.add('hidden');
+                    placeholderEl.classList.remove('hidden');
+                }
+            }
+        }
+
+        window.clearCoverImage = function(target) {
+            setCoverPreviewUi(target, '');
+        };
+
+        window.onCoverFilePicked = function(event, target) {
+            const file = event.target?.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                const img = new Image();
+                img.onload = () => {
+                    cropTargetForm = target;
+                    cropImg = img;
+                    cropScale = 1;
+                    cropOffsetX = 0;
+                    cropOffsetY = 0;
+                    const slider = document.getElementById('crop-zoom-slider');
+                    const label = document.getElementById('crop-zoom-label');
+                    if (slider) slider.value = '100';
+                    if (label) label.textContent = '100%';
+                    document.getElementById('cover-crop-modal').classList.remove('hidden');
+                    drawCropCanvas();
+                };
+                img.src = String(ev.target?.result || '');
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        };
+
+        function drawCropCanvas() {
+            const canvas = document.getElementById('crop-canvas');
+            if (!canvas || !cropImg) return;
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = Math.max(320, Math.round(rect.width || 480));
+            canvas.height = Math.max(160, Math.round(rect.height || 192));
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#090d16';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const baseScale = Math.max(canvas.width / cropImg.width, canvas.height / cropImg.height);
+            const drawW = cropImg.width * baseScale * cropScale;
+            const drawH = cropImg.height * baseScale * cropScale;
+            const x = (canvas.width - drawW) / 2 + cropOffsetX;
+            const y = (canvas.height - drawH) / 2 + cropOffsetY;
+            ctx.drawImage(cropImg, x, y, drawW, drawH);
+        }
+
+        window.onCropZoomChange = function() {
+            const val = Number(document.getElementById('crop-zoom-slider')?.value || 100);
+            cropScale = val / 100;
+            const label = document.getElementById('crop-zoom-label');
+            if (label) label.textContent = `${val}%`;
+            drawCropCanvas();
+        };
+
+        window.closeCoverCropModal = function() {
+            document.getElementById('cover-crop-modal').classList.add('hidden');
+            cropImg = null;
+        };
+
+        window.applyCroppedCover = function() {
+            const canvas = document.getElementById('crop-canvas');
+            if (canvas) {
+                const dataUrl = canvas.toDataURL('image/jpeg', 0.84);
+                setCoverPreviewUi(cropTargetForm, dataUrl);
+            }
+            closeCoverCropModal();
+        };
+
+        (function initCropStageDrag() {
+            const stage = document.getElementById('crop-stage');
+            if (!stage) return;
+            stage.addEventListener('pointerdown', e => {
+                cropDragging = true;
+                cropLastX = e.clientX;
+                cropLastY = e.clientY;
+                stage.setPointerCapture?.(e.pointerId);
+            });
+            stage.addEventListener('pointermove', e => {
+                if (!cropDragging) return;
+                cropOffsetX += e.clientX - cropLastX;
+                cropOffsetY += e.clientY - cropLastY;
+                cropLastX = e.clientX;
+                cropLastY = e.clientY;
+                drawCropCanvas();
+            });
+            const endDrag = () => { cropDragging = false; };
+            stage.addEventListener('pointerup', endDrag);
+            stage.addEventListener('pointercancel', endDrag);
+        })();
+
+        async function uploadCoverToSupabaseStorage(gameId, coverData) {
+            if (!coverData || !coverData.startsWith('data:image/')) return coverData || '';
+            try {
+                const res = await fetch(coverData);
+                const blob = await res.blob();
+                const ext = blob.type.includes('png') ? 'png' : 'jpg';
+                const path = `${gameId}_${Date.now()}.${ext}`;
+                const bucket = getActiveStorageBucket();
+                const uploadUrl = `${getActiveSupabaseUrl()}/storage/v1/object/${encodeURIComponent(bucket)}/${path}`;
+                const upRes = await fetchWithTimeout(uploadUrl, {
+                    method: 'POST',
+                    headers: {
+                        apikey: getActivePublishableKey(),
+                        Authorization: `Bearer ${getActivePublishableKey()}`,
+                        'Content-Type': blob.type || 'image/jpeg',
+                        'x-upsert': 'true'
+                    },
+                    body: blob
+                }, 10000);
+                if (upRes.ok) {
+                    return `${getActiveSupabaseUrl()}/storage/v1/object/public/${encodeURIComponent(bucket)}/${path}`;
+                }
+            } catch (_) {}
+            return coverData;
+        }
+
+        function getCategoryBannerGradient(cat) {
+            switch (cat) {
+                case 'Arcade': return 'from-indigo-600/35 to-purple-600/35 text-indigo-300 border-indigo-500/30';
+                case 'Hành động': return 'from-rose-600/35 to-orange-600/35 text-rose-300 border-rose-500/30';
+                case 'Giải đố': return 'from-emerald-600/35 to-teal-600/35 text-emerald-300 border-emerald-500/30';
+                default: return 'from-amber-600/35 to-yellow-600/35 text-amber-300 border-amber-500/30';
+            }
+        }
+
+        function renderGames() {
+            const grid = document.getElementById('games-grid');
+            const empty = document.getElementById('empty-state');
+            if (!grid || !empty) return;
+
+            let sourceList = [];
+            let launchSource = 'explore';
+            if (currentMainTab === 'my-games') {
+                if (myGamesSubTab === 'liked') {
+                    sourceList = getLikedGamesList();
+                    launchSource = 'liked';
+                } else {
+                    sourceList = privateGames;
+                    launchSource = 'my-games';
+                }
+            } else {
+                sourceList = isAdminMode ? adminAllGames : publicGames;
+                launchSource = 'explore';
+            }
+
+            const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+            const onlyPc = Boolean(document.getElementById('filter-pc-only')?.checked);
+            const onlyMem = Boolean(document.getElementById('filter-memory')?.checked);
+            const onlyCode = Boolean(document.getElementById('filter-allow-code')?.checked);
+
+            let filtered = sourceList.filter(g => {
+                if (!g) return false;
+                if (currentCategory !== 'Tất cả' && g.category !== currentCategory) return false;
+                if (onlyPc && g.mobileSupport !== false) return false;
+                if (onlyMem && g.showMemory === false) return false;
+                if (onlyCode && !g.allowSourceView) return false;
+                if (q) {
+                    const hay = `${g.title || ''} ${g.authorName || ''} ${g.description || ''}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            filtered = [...filtered].sort((a, b) => {
+                switch (currentSortBy) {
+                    case 'recorded': {
+                        const ra = isGameRecorded(a) ? 1 : 0;
+                        const rb = isGameRecorded(b) ? 1 : 0;
+                        if (rb !== ra) return rb - ra;
+                        return (b.createdAt || 0) - (a.createdAt || 0);
+                    }
+                    case 'updated': return (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0);
+                    case 'newest': return (b.createdAt || 0) - (a.createdAt || 0);
+                    case 'oldest': return (a.createdAt || 0) - (b.createdAt || 0);
+                    case 'likes': return (b.likes || 0) - (a.likes || 0);
+                    case 'plays': return (b.plays || 0) - (a.plays || 0);
+                    case 'memory': return computeCodeMemoryStats(b.code).bytes - computeCodeMemoryStats(a.code).bytes;
+                    case 'alphabet': return String(a.title || '').localeCompare(String(b.title || ''), 'vi');
+                    default: return 0;
+                }
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                grid.classList.add('hidden');
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            empty.classList.add('hidden');
+            grid.classList.remove('hidden');
+
+            grid.innerHTML = filtered.map(g => {
+                const isOwner = isOwnedByCurrentUser(g);
+                const canManage = isOwner || isAdminMode;
+                const isPublic = g.visibility === 'public';
+                const recorded = isGameRecorded(g);
+                const mem = computeCodeMemoryStats(g.code);
+                const showMem = g.showMemory !== false || canManage;
+                const hasCover = Boolean(g.coverImage && String(g.coverImage).trim());
+
+                return `
+                <article class="group bg-slate-900 border ${recorded ? 'border-fuchsia-500/50' : 'border-slate-800 hover:border-indigo-500/50'} rounded-2xl overflow-hidden flex flex-col justify-between transition-all">
+                    <div>
+                        <div onclick="openPlayer('${escapeAttr(g.id)}', '${launchSource}')" class="h-32 bg-gradient-to-br ${getCategoryBannerGradient(g.category)} p-4 relative flex flex-col justify-between border-b border-slate-800/80 overflow-hidden cursor-pointer">
+                            ${hasCover ? `
+                                <img src="${escapeAttr(g.coverImage)}" alt="${escapeAttr(g.title)}" loading="lazy" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover">
+                                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-slate-950/45"></div>
+                            ` : ''}
+                            <div class="relative z-10 flex items-center justify-between gap-1.5">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-950/75 text-slate-200 border border-white/10">${escapeHtml(g.category || 'Arcade')}</span>
+                                    ${recorded ? `<span class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-fuchsia-500/30 text-fuchsia-200 border border-fuchsia-400/40">Recorded</span>` : ''}
+                                    ${showMem ? `<span class="px-2 py-0.5 rounded-lg font-mono text-[11px] bg-slate-950/75 text-emerald-300 border border-emerald-500/25">${mem.formattedBytes}</span>` : ''}
+                                    ${g.mobileSupport === false ? `<span class="px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-slate-950/80 text-amber-300 border border-amber-500/30">PC</span>` : ''}
+                                </div>
+                                ${isPublic
+                                    ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/25 text-emerald-200 border border-emerald-500/40 shrink-0">Công khai</span>`
+                                    : `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/25 text-amber-200 border border-amber-500/40 shrink-0">Riêng tư</span>`}
+                            </div>
+                            <div class="relative z-10 flex items-center justify-between">
+                                <span class="text-xs text-slate-200 font-medium truncate max-w-[60%]">bởi <strong>${escapeHtml(g.authorName || 'Ẩn danh')}</strong></span>
+                                <div class="flex items-center gap-2.5 text-xs text-slate-200 bg-slate-950/65 px-2.5 py-1 rounded-lg">
+                                    <span>▶ ${g.plays || 0}</span>
+                                    <span>♥ ${g.likes || 0}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-4">
+                            <h3 class="font-bold text-base text-white truncate mb-1">${escapeHtml(g.title)}</h3>
+                            <p class="text-xs text-slate-400 line-clamp-2 min-h-[32px]">${escapeHtml(g.description || 'Trò chơi HTML/JavaScript sáng tạo.')}</p>
+                            <div class="mt-3 pt-2.5 border-t border-slate-800/80 text-[11px] text-slate-400 space-y-0.5">
+                                <div>Cập nhật gần nhất: <span class="text-slate-200 font-medium">${formatRelativeTimeVi(g.updatedAt || g.createdAt)}</span></div>
+                                <div>Ngày ra mắt: <span class="text-slate-200 font-medium">${formatRelativeTimeVi(g.createdAt)}</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="px-4 pb-4 pt-1 flex items-center gap-2">
+                        <button type="button" onclick="openPlayer('${escapeAttr(g.id)}', '${launchSource}')" class="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">
+                            <i data-lucide="play" class="w-4 h-4 fill-current"></i> Chơi ngay
+                        </button>
+                        ${canManage ? `
+                            <button type="button" onclick="${isAdminMode ? `openAdminGameEditor('${escapeAttr(g.id)}')` : `editGame('${escapeAttr(g.id)}')`}" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 ${isAdminMode ? 'text-amber-400' : 'text-indigo-400'} border border-slate-700" title="Sửa game & ảnh bìa">
+                                <i data-lucide="${isAdminMode ? 'sliders' : 'edit-3'}" class="w-4 h-4"></i>
+                            </button>
+                            <button type="button" onclick="promptDeleteGame('${escapeAttr(g.id)}')" class="p-2.5 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-rose-400 border border-slate-700" title="Xóa">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+                </article>`;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
         let authorId = getOrCreateAuthorId();
         let publicGames = [], privateGames = [], adminAllGames = [];
         let currentMainTab = 'explore', myGamesSubTab = 'created', currentCategory = 'Tất cả', currentSortBy = 'recorded';
@@ -941,11 +1541,6 @@
 
         window.showStreakInfoToast = function() {
             const st = getDailyStreakState();
-            if (st.completedToday) {
-                showToast(`🔥 Bạn đang có chuỗi ${st.count} ngày và đã hoàn thành hôm nay!`, 'success');
-            } else {
-                showToast(`⏳ Chuỗi hiện tại: ${st.count} ngày. Hãy vào chơi ít nhất 1 trò hôm nay để giữ/tăng chuỗi!`, 'info');
-            }
         };
 
         // =====================================================================
@@ -1015,6 +1610,20 @@
         };
 
         document.addEventListener('keydown', function(e) {
+            // Chặn các phím tắt xem mã nguồn & DevTools (Ctrl+U, Ctrl+Shift+I/J/C, F12, Cmd+Option+U/I)
+            const key = String(e.key || '').toLowerCase();
+            const isCtrlOrCmd = e.ctrlKey || e.metaKey;
+            if (
+                e.key === 'F12' ||
+                (isCtrlOrCmd && key === 'u') ||
+                (isCtrlOrCmd && e.shiftKey && (key === 'i' || key === 'j' || key === 'c')) ||
+                (e.metaKey && e.altKey && (key === 'u' || key === 'i' || key === 'j' || key === 'c'))
+            ) {
+                e.preventDefault();
+                e.stopPropagation();
+                return;
+            }
+
             if (e.key === 'Escape') {
                 if (!document.getElementById('cover-crop-modal').classList.contains('hidden')) {
                     closeCoverCropModal();
@@ -1026,7 +1635,14 @@
                     closeConfigModal();
                 }
             }
-        });
+        }, true);
+
+        document.addEventListener('contextmenu', function(e) {
+            if (isAdminMode) return;
+            const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+            if (tag === 'input' || tag === 'textarea') return;
+            e.preventDefault();
+        }, true);
 
         // =====================================================================
         // XỬ LÝ CODE GAME ĐỂ KHÔNG BỊ LỖI MÀN HÌNH ĐEN / CẮT SCRIPT
@@ -1038,21 +1654,43 @@
             // 1. Gỡ bọc markdown ```html ... ``` nếu người dùng dán nguyên khối từ AI
             code = code.replace(/^```(?:html|htm)?\s*/i, '').replace(/\s*```$/i, '').trim();
 
-            // 2. Đảm bảo có cấu trúc HTML chuẩn để trình duyệt không chạy quirks mode gây vỡ canvas 100%
+            // 2. Đảm bảo có cấu trúc HTML chuẩn và kích thước viewport đầy đủ trên điện thoại (tránh canvas 0x0 trên Safari iOS)
             if (!/<!doctype\s+html>/i.test(code)) {
                 if (/<html[\s>]/i.test(code)) {
                     code = '<!DOCTYPE html>\n' + code;
                 } else {
-                    code = `<!DOCTYPE html>\n<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head><body>\n${code}\n</body></html>`;
+                    code = `<!DOCTYPE html>\n<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"></head><body>\n${code}\n</body></html>`;
                 }
             }
 
-            // 3. Chèn shim nhỏ giúp kích hoạt resize/load nếu game khởi tạo canvas dựa vào window.innerWidth/innerHeight khi iframe vừa mount
+            const mobileViewportFix = `<style>html,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden;touch-action:manipulation;}</style>`;
+            if (/<head[\s>]/i.test(code)) {
+                code = code.replace(/<head([^>]*)>/i, `<head$1>\n${mobileViewportFix}`);
+            } else {
+                code = mobileViewportFix + '\n' + code;
+            }
+
+            // 3. Chèn shim nhỏ giúp kích hoạt resize/load khi iframe di động vừa hiển thị xong layout & chặn Ctrl+U / chuột phải trong game
             const bootHelper = `<script>
 (function(){
+  document.addEventListener('keydown', function(e){
+    var k = String(e.key || '').toLowerCase();
+    if (e.key === 'F12' || ((e.ctrlKey || e.metaKey) && (k === 'u' || (e.shiftKey && (k === 'i' || k === 'j' || k === 'c'))))) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
+  document.addEventListener('contextmenu', function(e){ e.preventDefault(); }, true);
   function fireResize(){ try { window.dispatchEvent(new Event('resize')); } catch(e){} }
-  if (document.readyState === 'complete') { setTimeout(fireResize, 30); }
-  else { window.addEventListener('load', function(){ setTimeout(fireResize, 30); }); }
+  if (document.readyState === 'complete') {
+    setTimeout(fireResize, 40);
+    setTimeout(fireResize, 220);
+  } else {
+    window.addEventListener('load', function(){
+      setTimeout(fireResize, 40);
+      setTimeout(fireResize, 220);
+    });
+  }
 })();
 <\/script>`;
 
@@ -1064,515 +1702,93 @@
             return code;
         }
 
+        let activeIframeBlobUrl = null;
         function setIframeGameSource(iframeEl, rawCode) {
             if (!iframeEl) return;
-            const prepared = sanitizeExecutableGameCode(rawCode);
-            // Xóa trước để reset toàn bộ JS context cũ rồi nạp lại mượt mà
-            iframeEl.srcdoc = '';
+            if (activeIframeBlobUrl) {
+                try { URL.revokeObjectURL(activeIframeBlobUrl); } catch (_) {}
+                activeIframeBlobUrl = null;
+            }
+            const cleanRaw = String(rawCode || '').trim();
+            if (!cleanRaw) {
+                iframeEl.removeAttribute('srcdoc');
+                iframeEl.src = 'about:blank';
+                return;
+            }
+            const prepared = sanitizeExecutableGameCode(cleanRaw);
+            // Xóa trước để reset toàn bộ JS context cũ rồi nạp qua Blob URL tạm thời và thu hồi ngay sau onload
+            iframeEl.removeAttribute('srcdoc');
+            iframeEl.src = 'about:blank';
             requestAnimationFrame(() => {
-                iframeEl.srcdoc = prepared;
+                setTimeout(() => {
+                    try {
+                        const blob = new Blob([prepared], { type: 'text/html;charset=utf-8' });
+                        const blobUrl = URL.createObjectURL(blob);
+                        activeIframeBlobUrl = blobUrl;
+                        iframeEl.onload = () => {
+                            try { URL.revokeObjectURL(blobUrl); } catch (_) {}
+                            if (activeIframeBlobUrl === blobUrl) activeIframeBlobUrl = null;
+                        };
+                        iframeEl.src = blobUrl;
+                    } catch (_) {
+                        iframeEl.srcdoc = prepared;
+                    }
+                }, 20);
             });
         }
 
         // =====================================================================
-        // ẢNH BÌA & CẮT VÙNG ẢNH
+        // TRÌNH CHƠI GAME (SỬA LỖI CẢNH BÁO DI ĐỘNG + TẢI ĐỦ CODE + XEM CODE)
         // =====================================================================
-        function getActiveStorageBucket() {
-            try {
-                const v = localStorage.getItem(STORAGE_KEYS.STORAGE_BUCKET);
-                return (v && v.trim()) ? v.trim() : DEFAULT_STORAGE_BUCKET;
-            } catch (e) { return DEFAULT_STORAGE_BUCKET; }
-        }
+        window.cancelMobileWarning = function() {
+            pendingMobileLaunch = null;
+            const modal = document.getElementById('mobile-warning-modal');
+            if (modal) modal.classList.add('hidden');
+        };
 
-        function setCoverPreviewUi(target, urlOrData) {
-            const img = document.getElementById(target === 'admin' ? 'adm-cover-img' : 'editor-cover-img');
-            const ph = document.getElementById(target === 'admin' ? 'adm-cover-placeholder' : 'editor-cover-placeholder');
-            const hidden = document.getElementById(target === 'admin' ? 'adm-cover-data' : 'game-cover-data');
-            const clean = String(urlOrData || '').trim();
-            if (hidden) hidden.value = clean;
-            if (img && ph) {
-                if (clean) {
-                    img.src = clean;
-                    img.classList.remove('hidden');
-                    ph.classList.add('hidden');
-                } else {
-                    img.src = '';
-                    img.classList.add('hidden');
-                    ph.classList.remove('hidden');
-                }
+        window.confirmMobileWarning = function() {
+            const pending = pendingMobileLaunch;
+            const modal = document.getElementById('mobile-warning-modal');
+            if (modal) modal.classList.add('hidden');
+            if (!pending || !pending.id) return;
+            pendingMobileLaunch = null;
+            openPlayer(pending.id, pending.src, true);
+        };
+
+        async function fetchFullGameCodeIfMissing(game) {
+            if (!game) return '';
+            const currentCode = String(game.code || '').trim();
+            if (currentCode.length > 25) return currentCode;
+
+            // Tìm trong bộ nhớ cục bộ trước
+            const localMatch = readLocalGamesArray().find(x => String(x.id) === String(game.id) && String(x.code || '').trim().length > 25);
+            if (localMatch) {
+                game.code = localMatch.code;
+                return localMatch.code;
             }
-        }
 
-        window.clearCoverImage = function(target) {
-            setCoverPreviewUi(target, '');
-            showToast('Đã xóa ảnh bìa (sẽ dùng màu thể loại).', 'info');
-        };
-
-        window.onCoverFilePicked = function(event, target) {
-            const file = event.target && event.target.files && event.target.files[0];
-            if (!file) return;
-            cropTargetForm = target;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const img = new Image();
-                img.onload = function() {
-                    cropImg = img;
-                    cropScale = 1;
-                    cropOffsetX = 0;
-                    cropOffsetY = 0;
-                    document.getElementById('crop-zoom-slider').value = 100;
-                    document.getElementById('crop-zoom-label').textContent = '100%';
-                    document.getElementById('cover-crop-modal').classList.remove('hidden');
-                    lucide.createIcons();
-                    drawCropCanvas();
-                };
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
-            event.target.value = '';
-        };
-
-        window.closeCoverCropModal = function() {
-            document.getElementById('cover-crop-modal').classList.add('hidden');
-            cropImg = null;
-        };
-
-        function getCropCanvasMetrics() {
-            const stage = document.getElementById('crop-stage');
-            const canvas = document.getElementById('crop-canvas');
-            const w = stage.clientWidth || 520;
-            const h = stage.clientHeight || 192;
-            canvas.width = w;
-            canvas.height = h;
-            const baseScale = Math.max(w / cropImg.naturalWidth, h / cropImg.naturalHeight);
-            const effScale = baseScale * cropScale;
-            const drawW = cropImg.naturalWidth * effScale;
-            const drawH = cropImg.naturalHeight * effScale;
-            return { canvas, w, h, drawW, drawH };
-        }
-
-        function drawCropCanvas() {
-            if (!cropImg) return;
-            const { canvas, w, h, drawW, drawH } = getCropCanvasMetrics();
-            const ctx = canvas.getContext('2d');
-            ctx.clearRect(0, 0, w, h);
-            const maxX = Math.max(0, (drawW - w) / 2);
-            const maxY = Math.max(0, (drawH - h) / 2);
-            cropOffsetX = Math.max(-maxX, Math.min(maxX, cropOffsetX));
-            cropOffsetY = Math.max(-maxY, Math.min(maxY, cropOffsetY));
-            const x = (w - drawW) / 2 + cropOffsetX;
-            const y = (h - drawH) / 2 + cropOffsetY;
-            ctx.drawImage(cropImg, x, y, drawW, drawH);
-        }
-
-        window.onCropZoomChange = function() {
-            const v = Number(document.getElementById('crop-zoom-slider').value || 100);
-            cropScale = v / 100;
-            document.getElementById('crop-zoom-label').textContent = `${v}%`;
-            drawCropCanvas();
-        };
-
-        (function bindCropDrag() {
-            const stage = document.getElementById('crop-stage');
-            if (!stage) return;
-            const start = (x, y) => { cropDragging = true; cropLastX = x; cropLastY = y; };
-            const move = (x, y) => {
-                if (!cropDragging) return;
-                cropOffsetX += x - cropLastX;
-                cropOffsetY += y - cropLastY;
-                cropLastX = x; cropLastY = y;
-                drawCropCanvas();
-            };
-            stage.addEventListener('mousedown', e => start(e.clientX, e.clientY));
-            window.addEventListener('mousemove', e => move(e.clientX, e.clientY));
-            window.addEventListener('mouseup', () => { cropDragging = false; });
-            stage.addEventListener('touchstart', e => { if (e.touches[0]) start(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-            stage.addEventListener('touchmove', e => { if (e.touches[0]) move(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-            stage.addEventListener('touchend', () => { cropDragging = false; });
-        })();
-
-        window.applyCroppedCover = function() {
-            if (!cropImg) return;
-            const { w, h, drawW, drawH } = getCropCanvasMetrics();
-            const outW = 640, outH = Math.round(outW * (h / w));
-            const outCanvas = document.createElement('canvas');
-            outCanvas.width = outW;
-            outCanvas.height = outH;
-            const ctx = outCanvas.getContext('2d');
-            const ratio = outW / w;
-            const x = ((w - drawW) / 2 + cropOffsetX) * ratio;
-            const y = ((h - drawH) / 2 + cropOffsetY) * ratio;
-            ctx.drawImage(cropImg, x, y, drawW * ratio, drawH * ratio);
-
-            let quality = 0.78;
-            let dataUrl = outCanvas.toDataURL('image/jpeg', quality);
-            while (dataUrl.length > 260000 && quality > 0.35) {
-                quality -= 0.1;
-                dataUrl = outCanvas.toDataURL('image/jpeg', quality);
-            }
-            setCoverPreviewUi(cropTargetForm, dataUrl);
-            closeCoverCropModal();
-            showToast('Đã áp dụng vùng ảnh bìa!', 'success');
-        };
-
-        async function uploadCoverToSupabaseStorage(gameId, dataUrlOrUrl) {
-            const clean = String(dataUrlOrUrl || '').trim();
-            if (!clean) return '';
-            if (!clean.startsWith('data:image/')) return clean;
-
-            const supaUrl = getActiveSupabaseUrl();
-            const key = getActivePublishableKey();
-            const bucket = getActiveStorageBucket();
-            if (!supaUrl || !key || !bucket) return clean;
-
+            // Nếu code trên thẻ bị thiếu hoặc chỉ là placeholder ngắn, thử tải trực tiếp từ Supabase theo ID
             try {
-                const resp = await fetch(clean);
-                const blob = await resp.blob();
-                const objectPath = `${encodeURIComponent(String(gameId))}_${Date.now()}.jpg`;
-                const uploadRes = await fetchWithTimeout(
-                    `${supaUrl}/storage/v1/object/${encodeURIComponent(bucket)}/${objectPath}`,
-                    {
-                        method: 'POST',
-                        headers: {
-                            'apikey': key,
-                            'Authorization': `Bearer ${key}`,
-                            'Content-Type': 'image/jpeg',
-                            'x-upsert': 'true'
-                        },
-                        body: blob
-                    },
-                    9000
-                );
-                if (uploadRes.ok) {
-                    return `${supaUrl}/storage/v1/object/public/${encodeURIComponent(bucket)}/${objectPath}`;
+                const res = await fetchWithTimeout(getRestEndpoint(`?id=eq.${encodeURIComponent(game.id)}&select=*`), { headers: buildSupabaseHeaders(false) }, 8000);
+                if (res.ok) {
+                    const rows = await res.json();
+                    if (Array.isArray(rows) && rows[0] && rows[0].code) {
+                        game.code = String(rows[0].code);
+                        return game.code;
+                    }
                 }
             } catch (_) {}
-            return clean;
+            return currentCode;
         }
 
-        // =====================================================================
-        // METADATA ENCODE/DECODE (KHÔNG BỊ LẪN RECORDED GIỮA CÁC GAME)
-        // =====================================================================
-        function encodeDescriptionMeta(desc, allowSourceView, showMemory, mobileSupport, updatedAt, recorded = false) {
-            const cleanDesc = String(desc || '');
-            return `[ALLOW_CODE:${allowSourceView ? '1' : '0'}][SHOW_MEM:${showMemory !== false ? '1' : '0'}][MOBILE:${mobileSupport !== false ? '1' : '0'}][REC:${recorded ? '1' : '0'}][UPD:${Number(updatedAt || Date.now())}] ${cleanDesc}`;
-        }
-
-        function parseDescriptionMeta(rawDesc, fallbackCreatedAt) {
-            let text = String(rawDesc || '');
-            let allowSourceView = false, showMemory = true, mobileSupport = true, recorded = false;
-            let updatedAt = Number(fallbackCreatedAt || Date.now());
-            const m1 = text.match(/^\[ALLOW_CODE:(0|1)\]/); if (m1) { allowSourceView = m1[1] === '1'; text = text.slice(m1[0].length); }
-            const m2 = text.match(/^\[SHOW_MEM:(0|1)\]/); if (m2) { showMemory = m2[1] === '1'; text = text.slice(m2[0].length); }
-            const m3 = text.match(/^\[MOBILE:(0|1)\]/); if (m3) { mobileSupport = m3[1] === '1'; text = text.slice(m3[0].length); }
-            const m4 = text.match(/^\[REC:(0|1)\]/); if (m4) { recorded = m4[1] === '1'; text = text.slice(m4[0].length); }
-            const m5 = text.match(/^\[UPD:(\d+)\]/); if (m5) { updatedAt = Number(m5[1]) || updatedAt; text = text.slice(m5[0].length); }
-            return { allowSourceView, showMemory, mobileSupport, recorded, updatedAt, description: text.replace(/^\s+/, '') };
-        }
-
-        function encodeMetaFull(game) {
-            const recFlag = Boolean(game && game.recorded === true);
-            const base = encodeDescriptionMeta(game.description, game.allowSourceView, game.showMemory, game.mobileSupport, game.updatedAt || game.createdAt, recFlag);
-            const cleanPid = String(game.playerId || (String(game.authorId || '') === String(authorId) ? getOrCreatePlayerId() : '')).slice(0, MAX_PLAYER_ID_LEN);
-            const cleanCov = String(game.coverImage || '').trim();
-            const pidPart = cleanPid ? `[PID:${cleanPid}]` : '';
-            const covPart = cleanCov ? `[COV:${encodeURIComponent(cleanCov)}]` : '';
-            return `${pidPart}${covPart}${base}`;
-        }
-
-        function parseMetaFull(rawDesc, fallbackCreatedAt) {
-            let text = String(rawDesc || '');
-            let playerId = '';
-            const pm = text.match(/^\[PID:([^\]]{1,40})\]/);
-            if (pm) { playerId = pm[1]; text = text.slice(pm[0].length); }
-            let coverImage = '';
-            const cm = text.match(/^\[COV:([^\]]+)\]/);
-            if (cm) { try { coverImage = decodeURIComponent(cm[1]); } catch (_) { coverImage = cm[1]; } text = text.slice(cm[0].length); }
-            const base = parseDescriptionMeta(text, fallbackCreatedAt);
-            return { ...base, playerId, coverImage };
-        }
-
-        function toSupabaseRow(game) {
-            return {
-                id: String(game.id),
-                title: String(game.title || ''),
-                author_name: String(game.authorName || 'Ẩn danh'),
-                author_id: String(game.authorId || authorId),
-                category: String(game.category || 'Arcade'),
-                visibility: game.visibility === 'private' ? 'private' : 'public',
-                description: encodeMetaFull(game),
-                code: String(game.code || ''),
-                plays: Number(game.plays || 0),
-                likes: Number(game.likes || 0),
-                created_at: Number(game.createdAt || Date.now())
-            };
-        }
-
-        function fromSupabaseRow(row) {
-            const created = Number(row.created_at || Date.now());
-            const parsed = parseMetaFull(row.description, created);
-            const localRec = getIdSetFromStorage(STORAGE_KEYS.RECORDED_GAMES).has(String(row.id));
-            return {
-                id: String(row.id),
-                title: row.title || 'Chưa đặt tên',
-                authorName: row.author_name || 'Ẩn danh',
-                authorId: row.author_id || '',
-                playerId: parsed.playerId || '',
-                coverImage: parsed.coverImage || '',
-                category: row.category || 'Arcade',
-                visibility: row.visibility === 'private' ? 'private' : 'public',
-                description: parsed.description,
-                allowSourceView: parsed.allowSourceView,
-                showMemory: parsed.showMemory,
-                mobileSupport: parsed.mobileSupport,
-                recorded: Boolean(parsed.recorded || localRec),
-                code: row.code || '',
-                plays: Number(row.plays || 0),
-                likes: Number(row.likes || 0),
-                createdAt: created,
-                updatedAt: parsed.updatedAt || created
-            };
-        }
-
-        // =====================================================================
-        // TIỆN ÍCH CHUNG
-        // =====================================================================
-        function escapeHtml(str) {
-            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
-        }
-        function escapeAttr(str) { return String(str || '').replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
-        function formatMemoryBytes(bytes) {
-            const num = Math.max(0, Number(bytes) || 0);
-            if (num < 1024) return `${num} B`;
-            if (num < 1024 * 1024) return `${(num / 1024).toFixed(2)} KB`;
-            return `${(num / (1024 * 1024)).toFixed(2)} MB`;
-        }
-        function computeCodeMemoryStats(codeText) {
-            const text = String(codeText || '');
-            const bytes = new TextEncoder().encode(text).length;
-            return { bytes, lines: text ? text.split(/\r\n|\r|\n/).length : 0, formattedBytes: formatMemoryBytes(bytes) };
-        }
-        function formatRelativeTimeVi(ts) {
-            const n = Number(ts); if (!n || isNaN(n)) return 'Vừa xong';
-            const diff = Math.max(0, Date.now() - n);
-            if (diff < 60000) return 'Vừa xong';
-            if (diff < 3600000) return `${Math.floor(diff / 60000)} phút trước`;
-            if (diff < 86400000) return `${Math.floor(diff / 3600000)} giờ trước`;
-            const d = Math.floor(diff / 86400000);
-            if (d <= 31) return `${d} ngày trước`;
-            const m = Math.floor(d / 31);
-            if (m <= 12) return `${m} tháng trước`;
-            return `${Math.floor(m / 12)} năm trước`;
-        }
-
-        function getIdSetFromStorage(key) {
-            try { const arr = JSON.parse(localStorage.getItem(key) || '[]'); return new Set(Array.isArray(arr) ? arr.map(String) : []); } catch (e) { return new Set(); }
-        }
-        function addIdToStorageSet(key, id) { const s = getIdSetFromStorage(key); s.add(String(id)); localStorage.setItem(key, JSON.stringify(Array.from(s))); }
-        function removeIdFromStorageSet(key, id) { const s = getIdSetFromStorage(key); s.delete(String(id)); localStorage.setItem(key, JSON.stringify(Array.from(s))); }
-        function hasLikedGame(id) { return getIdSetFromStorage(STORAGE_KEYS.LIKED_GAMES).has(String(id)); }
-        function isGameRecorded(g) { return Boolean(g && (g.recorded === true || getIdSetFromStorage(STORAGE_KEYS.RECORDED_GAMES).has(String(g.id)))); }
-        function setGameRecordedLocal(id, v) { if (v) addIdToStorageSet(STORAGE_KEYS.RECORDED_GAMES, id); else removeIdFromStorageSet(STORAGE_KEYS.RECORDED_GAMES, id); }
-        function isMemberBanned(id) { return Boolean(id && getIdSetFromStorage(BANNED_MEMBERS_KEY).has(String(id))); }
-        function getMemberRoleMap() { try { return JSON.parse(localStorage.getItem(MEMBER_ROLES_KEY) || '{}'); } catch (e) { return {}; } }
-        function getMemberRole(id) { const r = getMemberRoleMap()[String(id)]; return r || (String(id) === String(authorId) && isAdminMode ? 'Quản trị viên' : 'Thành viên'); }
-
-        function getOrCreateAuthorId() {
-            try {
-                let id = localStorage.getItem(STORAGE_KEYS.AUTHOR_ID);
-                if (!id) { id = 'dev_' + Math.random().toString(36).substring(2, 10); localStorage.setItem(STORAGE_KEYS.AUTHOR_ID, id); }
-                return id;
-            } catch (e) { return 'dev_guest'; }
-        }
-        function getActiveSupabaseUrl() { try { return (localStorage.getItem(STORAGE_KEYS.SUPABASE_URL) || DEFAULT_SUPABASE_URL).trim().replace(/\/+$/, ''); } catch (e) { return DEFAULT_SUPABASE_URL; } }
-        function getActivePublishableKey() { try { return (localStorage.getItem(STORAGE_KEYS.PUBLISHABLE_KEY) || DEFAULT_SUPABASE_PUBLISHABLE_KEY).trim(); } catch (e) { return DEFAULT_SUPABASE_PUBLISHABLE_KEY; } }
-        function getRestEndpoint(q = '') { return `${getActiveSupabaseUrl()}/rest/v1/${SUPABASE_TABLE}${q}`; }
-        function buildSupabaseHeaders(json = false, prefer = '') {
-            const key = getActivePublishableKey();
-            const h = { apikey: key, Authorization: `Bearer ${key}` };
-            if (json) h['Content-Type'] = 'application/json';
-            if (prefer) h['Prefer'] = prefer;
-            return h;
-        }
-        function readLocalGamesArray() { try { const a = JSON.parse(localStorage.getItem(STORAGE_KEYS.LOCAL_GAMES) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
-        function saveLocalFallback(list) { try { localStorage.setItem(STORAGE_KEYS.LOCAL_GAMES, JSON.stringify(list)); } catch (e) {} }
-        function isOwnedByCurrentUser(g) {
-            if (!g || (g.title && String(g.title).startsWith('[PLAYER_SYNC]'))) return false;
-            if (!g.authorId || g.authorId === 'system_sample' || String(g.authorId) !== String(authorId)) return false;
-            const pid = getOrCreatePlayerId();
-            if (g.playerId && pid && String(g.playerId) !== pid) return false;
-            return true;
-        }
-
-        function splitGamesByVisibility(allGames) {
-            const map = new Map();
-            (allGames || []).forEach(g => {
-                if (g && g.id) {
-                    const prev = map.get(String(g.id));
-                    if (!prev || (g.updatedAt || g.createdAt || 0) >= (prev.updatedAt || prev.createdAt || 0)) map.set(String(g.id), g);
-                }
-            });
-            const unique = Array.from(map.values());
-            adminAllGames = unique.filter(g => !(g.title && g.title.startsWith('[PLAYER_SYNC]'))).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-            publicGames = unique.filter(g => g.visibility === 'public').sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-            privateGames = unique.filter(g => isOwnedByCurrentUser(g)).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-            document.getElementById('my-games-count').textContent = privateGames.length;
-            document.getElementById('mobile-my-games-count').textContent = privateGames.length;
-            document.getElementById('my-created-subcount').textContent = privateGames.length;
-            document.getElementById('my-liked-subcount').textContent = getLikedGamesList().length;
-        }
-
-        function getLikedGamesList() {
-            const ids = getIdSetFromStorage(STORAGE_KEYS.LIKED_GAMES);
-            const map = new Map();
-            [...adminAllGames, ...publicGames, ...privateGames, ...readLocalGamesArray()].forEach(g => { if (g && g.id && ids.has(String(g.id))) map.set(String(g.id), g); });
-            return Array.from(map.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        }
-
-        async function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
-            const ctrl = new AbortController();
-            const t = setTimeout(() => ctrl.abort(), timeoutMs);
-            try { return await fetch(url, { ...options, signal: ctrl.signal }); } finally { clearTimeout(t); }
-        }
-
-        function updateSyncStatus(state, msg) {
-            const dot = document.getElementById('sync-dot'), text = document.getElementById('sync-status-text');
-            if (!dot || !text) return;
-            text.textContent = msg;
-            dot.className = 'w-2 h-2 rounded-full ' + (state === 'synced' ? 'bg-emerald-400' : state === 'syncing' ? 'bg-sky-400 animate-ping' : 'bg-amber-400');
-        }
-
-        function showToast(msg, type = 'info') {
-            const c = document.getElementById('toast-container'), el = document.createElement('div');
-            const map = { success: 'bg-emerald-900/95 border-emerald-500/50 text-emerald-100', error: 'bg-rose-900/95 border-rose-500/50 text-rose-100', info: 'bg-slate-800/95 border-slate-700 text-slate-100' };
-            el.className = `px-4 py-3 rounded-xl border shadow-xl text-xs font-semibold transition-all duration-300 ${map[type] || map.info}`;
-            el.textContent = msg;
-            c.appendChild(el);
-            setTimeout(() => { el.classList.add('opacity-0', 'translate-y-2'); setTimeout(() => el.remove(), 300); }, 3000);
-        }
-
-        // =====================================================================
-        // RENDER THẺ GAME
-        // =====================================================================
-        window.renderGames = function() {
-            const grid = document.getElementById('games-grid'), empty = document.getElementById('empty-state');
-            const q = (document.getElementById('search-input').value || '').toLowerCase().trim();
-            const onlyPc = Boolean(document.getElementById('filter-pc-only')?.checked);
-            const hasMem = Boolean(document.getElementById('filter-memory')?.checked);
-            const allowCode = Boolean(document.getElementById('filter-allow-code')?.checked);
-
-            let list = currentMainTab === 'explore' ? (isAdminMode ? adminAllGames : publicGames) : (myGamesSubTab === 'liked' ? getLikedGamesList() : privateGames);
-            list = list.filter(g => {
-                if (currentCategory !== 'Tất cả' && g.category !== currentCategory) return false;
-                if (q && !(g.title || '').toLowerCase().includes(q) && !(g.authorName || '').toLowerCase().includes(q)) return false;
-                if (onlyPc && g.mobileSupport !== false) return false;
-                if (hasMem && g.showMemory === false) return false;
-                if (allowCode && !g.allowSourceView) return false;
-                return true;
-            });
-
-            if (currentMainTab === 'explore') {
-                list.sort((a, b) => {
-                    if (currentSortBy === 'recorded') return (isGameRecorded(b) ? 1 : 0) - (isGameRecorded(a) ? 1 : 0) || (b.createdAt || 0) - (a.createdAt || 0);
-                    if (currentSortBy === 'updated') return (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0);
-                    if (currentSortBy === 'oldest') return (a.createdAt || 0) - (b.createdAt || 0);
-                    if (currentSortBy === 'likes') return (b.likes || 0) - (a.likes || 0);
-                    if (currentSortBy === 'plays') return (b.plays || 0) - (a.plays || 0);
-                    if (currentSortBy === 'memory') return computeCodeMemoryStats(b.code).bytes - computeCodeMemoryStats(a.code).bytes;
-                    if (currentSortBy === 'alphabet') return String(a.title || '').localeCompare(String(b.title || ''), 'vi');
-                    return (b.createdAt || 0) - (a.createdAt || 0);
-                });
-            }
-
-            grid.innerHTML = '';
-            if (!list.length) { empty.classList.remove('hidden'); return; }
-            empty.classList.add('hidden');
-
-            const catColors = {
-                'Arcade': 'from-indigo-600/35 to-purple-600/35 text-indigo-300 border-indigo-500/30',
-                'Hành động': 'from-rose-600/35 to-orange-600/35 text-rose-300 border-rose-500/30',
-                'Giải đố': 'from-emerald-600/35 to-teal-600/35 text-emerald-300 border-emerald-500/30',
-                'Khác': 'from-amber-600/35 to-yellow-600/35 text-amber-300 border-amber-500/30'
-            };
-            const sourceKey = currentMainTab === 'explore' ? 'explore' : (myGamesSubTab === 'liked' ? 'liked' : 'my-games');
-
-            list.forEach(game => {
-                const isOwner = isOwnedByCurrentUser(game);
-                const isPublic = game.visibility === 'public';
-                const canSeeMem = game.showMemory !== false || isOwner || isAdminMode;
-                const isRec = isGameRecorded(game);
-                const mem = computeCodeMemoryStats(game.code || '');
-                const hasCover = Boolean(game.coverImage && String(game.coverImage).trim());
-                const card = document.createElement('div');
-                card.className = `group bg-slate-900 border ${isRec ? 'border-fuchsia-500/50' : 'border-slate-800 hover:border-indigo-500/50'} rounded-2xl overflow-hidden flex flex-col justify-between transition-all`;
-
-                card.innerHTML = `
-                    <div>
-                        <div class="h-32 bg-gradient-to-br ${catColors[game.category] || catColors['Khác']} p-4 relative flex flex-col justify-between border-b border-slate-800/80 overflow-hidden">
-                            ${hasCover ? `
-                                <img src="${escapeAttr(game.coverImage)}" alt="${escapeAttr(game.title)}" loading="lazy" class="absolute inset-0 w-full h-full object-cover">
-                                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-slate-950/45"></div>
-                            ` : ''}
-                            <div class="relative z-10 flex items-center justify-between gap-1.5">
-                                <div class="flex items-center gap-1.5 flex-wrap">
-                                    <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-950/75 text-slate-200 border border-white/10">${escapeHtml(game.category || 'Arcade')}</span>
-                                    ${isRec ? `<span class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-fuchsia-500/30 text-fuchsia-200 border border-fuchsia-400/40">Recorded</span>` : ''}
-                                    ${canSeeMem ? `<span class="px-2 py-0.5 rounded-lg font-mono text-[11px] bg-slate-950/75 text-emerald-300 border border-emerald-500/25">${mem.formattedBytes}</span>` : ''}
-                                    ${game.mobileSupport === false ? `<span class="px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-slate-950/80 text-amber-300 border border-amber-500/30">PC</span>` : ''}
-                                </div>
-                                ${isPublic
-                                    ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/25 text-emerald-200 border border-emerald-500/40 shrink-0">Công khai</span>`
-                                    : `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/25 text-amber-200 border border-amber-500/40 shrink-0">Riêng tư</span>`}
-                            </div>
-                            <div class="relative z-10 flex items-center justify-between">
-                                <span class="text-xs text-slate-200 font-medium truncate max-w-[60%]">bởi <strong>${escapeHtml(game.authorName || 'Ẩn danh')}</strong></span>
-                                <div class="flex items-center gap-2.5 text-xs text-slate-200 bg-slate-950/65 px-2.5 py-1 rounded-lg">
-                                    <span>▶ ${game.plays || 0}</span>
-                                    <span>♥ ${game.likes || 0}</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="p-4">
-                            <h3 class="font-bold text-base text-white truncate mb-1">${escapeHtml(game.title)}</h3>
-                            <p class="text-xs text-slate-400 line-clamp-2 min-h-[32px]">${escapeHtml(game.description || 'Trò chơi HTML/JavaScript sáng tạo.')}</p>
-                            <div class="mt-3 pt-2.5 border-t border-slate-800/80 text-[11px] text-slate-400 space-y-0.5">
-                                <div>Cập nhật gần nhất: <span class="text-slate-200 font-medium">${formatRelativeTimeVi(game.updatedAt || game.createdAt)}</span></div>
-                                <div>Ngày ra mắt: <span class="text-slate-200 font-medium">${formatRelativeTimeVi(game.createdAt)}</span></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="px-4 pb-4 pt-1 flex items-center gap-2">
-                        <button type="button" onclick="openPlayer('${escapeAttr(game.id)}', '${sourceKey}')" class="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">
-                            <i data-lucide="play" class="w-4 h-4 fill-current"></i> Chơi ngay
-                        </button>
-                        ${(isOwner || isAdminMode) ? `
-                            <button type="button" onclick="${isAdminMode ? `openAdminGameEditor('${escapeAttr(game.id)}')` : `editGame('${escapeAttr(game.id)}')`}" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 ${isAdminMode ? 'text-amber-400' : 'text-indigo-400'} border border-slate-700" title="Sửa game & ảnh bìa">
-                                <i data-lucide="${isAdminMode ? 'sliders' : 'edit-3'}" class="w-4 h-4"></i>
-                            </button>
-                            <button type="button" onclick="promptDeleteGame('${escapeAttr(game.id)}')" class="p-2.5 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-rose-400 border border-slate-700" title="Xóa">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                            </button>
-                        ` : ''}
-                    </div>
-                `;
-                grid.appendChild(card);
-            });
-            lucide.createIcons();
-        };
-
-        // =====================================================================
-        // TRÌNH CHƠI GAME (SỬA LỖI RECORDED HIỆN SAI + XEM CODE + CHƠI GAME MƯỢT)
-        // =====================================================================
-        window.openPlayer = function(id, src) {
+        window.openPlayer = async function(id, src, bypassMobileWarning = false) {
             const list = src === 'my-games' ? privateGames : (src === 'liked' ? getLikedGamesList() : (isAdminMode ? adminAllGames : publicGames));
             const g = list.find(x => String(x.id) === String(id)) || [...adminAllGames, ...publicGames, ...privateGames, ...readLocalGamesArray()].find(x => String(x.id) === String(id));
             if (!g) return;
 
-            const isMobileDevice = window.innerWidth < 768 || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-            if (g.mobileSupport === false && isMobileDevice && pendingMobileLaunch !== id) {
-                pendingMobileLaunch = { id, src };
+            const isMobileDevice = window.innerWidth < 768 || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+            if (g.mobileSupport === false && isMobileDevice && !bypassMobileWarning) {
+                pendingMobileLaunch = { id: String(id), src: src || 'explore' };
                 document.getElementById('mobile-warning-modal').classList.remove('hidden');
                 return;
             }
@@ -1591,22 +1807,30 @@
                 recBadge.classList.toggle('hidden', !isGameRecorded(g));
             }
 
-            const memBadge = document.getElementById('player-memory-badge');
-            const isOwner = isOwnedByCurrentUser(g);
-            const canSeeMem = g.showMemory !== false || isOwner || isAdminMode;
-            if (memBadge) {
-                memBadge.classList.toggle('hidden', !canSeeMem);
-                document.getElementById('player-memory-text').textContent = computeCodeMemoryStats(g.code || '').formattedBytes;
-            }
-
             const sourceBtn = document.getElementById('toggle-source-btn');
+            const isOwner = isOwnedByCurrentUser(g);
             if (sourceBtn) {
                 sourceBtn.classList.toggle('hidden', !(g.allowSourceView || isOwner || isAdminMode));
             }
 
             refreshPlayerLikeButtonUi(g);
-            setIframeGameSource(document.getElementById('game-player-iframe'), g.code || '');
+            // Hiện modal trước để khung iframe có chiều rộng & chiều cao thực tế trên điện thoại
             document.getElementById('player-modal').classList.remove('hidden');
+
+            const playableCode = await fetchFullGameCodeIfMissing(g);
+            const memBadge = document.getElementById('player-memory-badge');
+            const canSeeMem = g.showMemory !== false || isOwner || isAdminMode;
+            if (memBadge) {
+                memBadge.classList.toggle('hidden', !canSeeMem);
+                document.getElementById('player-memory-text').textContent = computeCodeMemoryStats(playableCode).formattedBytes;
+            }
+
+            if (!playableCode || !playableCode.trim()) {
+                showToast('Trò chơi này chưa có mã nguồn hợp lệ để chạy.', 'error');
+            } else {
+                setIframeGameSource(document.getElementById('game-player-iframe'), playableCode);
+            }
+
             startPerfHudIfEnabled();
             recordDailyGameParticipation();
             lucide.createIcons();
@@ -1638,6 +1862,11 @@
 
         window.toggleSourceView = function() {
             if (!currentPlayingGame) return;
+            const isOwner = isOwnedByCurrentUser(currentPlayingGame);
+            if (!(currentPlayingGame.allowSourceView || isOwner || isAdminMode)) {
+                showToast('Tác giả đã tắt quyền xem mã nguồn của trò chơi này.', 'error');
+                return;
+            }
             const panel = document.getElementById('source-viewer-panel');
             const textarea = document.getElementById('source-viewer-code');
             const highlight = document.getElementById('highlight-source-viewer');
@@ -1862,14 +2091,78 @@
             document.getElementById('editor-modal').classList.add('hidden');
             document.getElementById('preview-iframe').srcdoc = '';
         };
+        function parseSingleHtmlIntoSplitParts(singleHtml) {
+            const raw = String(singleHtml || '');
+            if (!raw.trim()) return { html: '', css: '', js: '' };
+
+            let extractedCss = [];
+            let extractedJs = [];
+            let working = raw;
+
+            // Tách tất cả thẻ <style>...</style>
+            working = working.replace(/<style\b[^>]*>([\s\S]*?)<\/style>/gi, (_, cssContent) => {
+                if (cssContent && cssContent.trim()) extractedCss.push(cssContent.trim());
+                return '';
+            });
+
+            // Tách tất cả thẻ <script> nội tuyến (không có thuộc tính src)
+            working = working.replace(/<script\b(?![^>]*\bsrc\s*=)[^>]*>([\s\S]*?)<\/script>/gi, (_, jsContent) => {
+                if (jsContent && jsContent.trim()) extractedJs.push(jsContent.trim());
+                return '';
+            });
+
+            // Nếu có thẻ <body>...</body> thì lấy phần bên trong làm index.html gọn gàng
+            const bodyMatch = working.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i);
+            const cleanHtml = (bodyMatch ? bodyMatch[1] : working).trim();
+
+            return {
+                html: cleanHtml,
+                css: extractedCss.join('\n\n'),
+                js: extractedJs.join('\n\n')
+            };
+        }
+
         window.setCodeMode = m => {
-            codeInputMode = m;
-            document.getElementById('single-code-container').classList.toggle('hidden', m !== 'single');
-            document.getElementById('split-code-container').classList.toggle('hidden', m === 'single');
-            if (m === 'split') {
+            const prevMode = codeInputMode;
+            const nextMode = m === 'split' ? 'split' : 'single';
+
+            // Đồng bộ code giữa 2 chế độ khi người dùng bấm chuyển tab
+            if (prevMode !== nextMode) {
+                if (nextMode === 'split') {
+                    const singleVal = document.getElementById('code-single').value;
+                    if (singleVal.trim()) {
+                        const parts = parseSingleHtmlIntoSplitParts(singleVal);
+                        document.getElementById('code-html').value = parts.html;
+                        document.getElementById('code-css').value = parts.css;
+                        document.getElementById('code-js').value = parts.js;
+                    }
+                } else {
+                    const htmlPart = document.getElementById('code-html').value.trim();
+                    const cssPart = document.getElementById('code-css').value.trim();
+                    const jsPart = document.getElementById('code-js').value.trim();
+                    if (htmlPart || cssPart || jsPart) {
+                        document.getElementById('code-single').value =
+                            `<!DOCTYPE html>\n<html>\n<head>\n<meta charset="UTF-8">\n<style>\n${cssPart}\n</style>\n</head>\n<body>\n${htmlPart}\n<script>\n${jsPart}\n<\/script>\n</body>\n</html>`;
+                    }
+                }
+            }
+
+            codeInputMode = nextMode;
+
+            const singleBtn = document.getElementById('mode-single-btn');
+            const splitBtn = document.getElementById('mode-split-btn');
+            const activeBtnClass = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-600 text-white transition-colors';
+            const inactiveBtnClass = 'px-2.5 py-1 rounded-md text-xs font-semibold text-slate-400 hover:text-white transition-colors';
+            if (singleBtn) singleBtn.className = nextMode === 'single' ? activeBtnClass : inactiveBtnClass;
+            if (splitBtn) splitBtn.className = nextMode === 'split' ? activeBtnClass : inactiveBtnClass;
+
+            document.getElementById('single-code-container').classList.toggle('hidden', nextMode !== 'single');
+            document.getElementById('split-code-container').classList.toggle('hidden', nextMode === 'single');
+            if (nextMode === 'split') {
                 switchSplitTab(activeSplitTab || 'html');
             } else {
                 onEditorCodeChanged();
+                syncEditorScroll('single');
             }
         };
         window.switchSplitTab = function(tab) {
@@ -1921,8 +2214,6 @@
                 const lines = Math.max(1, ta.value.split('\n').length);
                 document.getElementById('gutter-single').textContent = Array.from({ length: lines }, (_, i) => i + 1).join('\n');
                 document.getElementById('highlight-single').textContent = ta.value;
-                const b = new TextEncoder().encode(ta.value).length;
-                document.getElementById('editor-memory-text').textContent = `${formatMemoryBytes(b)} • ${lines} dòng`;
             }
             ['html', 'css', 'js'].forEach(t => {
                 const splitTa = document.getElementById(`code-${t}`);
@@ -1933,6 +2224,14 @@
                 if (gutter) gutter.textContent = Array.from({ length: lines }, (_, i) => i + 1).join('\n');
                 if (hl) hl.textContent = splitTa.value;
             });
+
+            const activeCode = codeInputMode === 'split'
+                ? `${document.getElementById('code-html')?.value || ''}\n${document.getElementById('code-css')?.value || ''}\n${document.getElementById('code-js')?.value || ''}`
+                : (ta ? ta.value : '');
+            const totalLines = Math.max(1, activeCode.split(/\r\n|\r|\n/).length);
+            const totalBytes = new TextEncoder().encode(activeCode).length;
+            const memTextEl = document.getElementById('editor-memory-text');
+            if (memTextEl) memTextEl.textContent = `${formatMemoryBytes(totalBytes)} • ${totalLines} dòng`;
         };
 
         function startPerfHudIfEnabled() {
