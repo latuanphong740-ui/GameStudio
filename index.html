@@ -182,6 +182,11 @@
 
                 <div class="flex items-center gap-2 sm:gap-3">
                     <!-- Chuỗi ngày tham gia -->
+		    <!-- Chuyển đổi ngôn ngữ Anh / Việt -->
+		    <button type="button" id="lang-toggle-btn" onclick="toggleAppLanguage()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-850 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 transition-colors" title="Đổi ngôn ngữ / Switch language">
+		        <i data-lucide="languages" class="w-3.5 h-3.5 text-indigo-400"></i>
+		        <span id="lang-toggle-label">VI</span>
+	   	    </button>
                     <div id="streak-badge" onclick="showStreakInfoToast()" class="cursor-pointer flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-xs font-bold text-amber-300 transition-all" title="Chuỗi ngày tham gia GameStudio (chơi ít nhất 1 trò mỗi ngày để giữ chuỗi)">
                         <i data-lucide="flame" id="streak-flame-icon" class="w-4 h-4 text-orange-400"></i>
                         <span id="streak-count-text">0 ngày</span>
@@ -1791,7 +1796,63 @@ if (playerModalEl) {
             } catch (_) {}
             return currentCode;
         }
+	function getPlayedAccountHistorySet() {
+    return readStorageIdSet(STORAGE_KEYS.PLAYED_GAMES);
+}
 
+function hasAccountPlayedGame(gameId) {
+    const pid = getOrCreatePlayerId();
+    const aid = getOrCreateAuthorId();
+    const history = getPlayedAccountHistorySet();
+    // Kiểm tra xem cặp (tài khoản hiện tại + gameId) đã từng ghi nhận lượt chơi chưa
+    return history.has(`${pid}::${gameId}`) || history.has(`${aid}::${gameId}`);
+}
+
+async function incrementPlayCountOncePerAccount(game) {
+    if (!game || !game.id) return;
+
+    // Nếu tài khoản này đã chơi game này từ lần 2 trở đi -> không tăng nữa
+    if (hasAccountPlayedGame(game.id)) {
+        return;
+    }
+
+    const pid = getOrCreatePlayerId();
+    const aid = getOrCreateAuthorId();
+
+    // Đánh dấu tài khoản này đã chơi game này
+    addIdToStorageSet(STORAGE_KEYS.PLAYED_GAMES, `${pid}::${game.id}`);
+    addIdToStorageSet(STORAGE_KEYS.PLAYED_GAMES, `${aid}::${game.id}`);
+
+    const nextPlays = Math.max(0, Number(game.plays) || 0) + 1;
+    game.plays = nextPlays;
+
+    // Cập nhật trong mảng bộ nhớ cục bộ
+    const localAll = readLocalGamesArray();
+    const idx = localAll.findIndex(item => String(item.id) === String(game.id));
+    if (idx >= 0) {
+        localAll[idx].plays = nextPlays;
+        saveLocalFallback(localAll);
+    }
+
+    // Cập nhật lại giao diện thẻ game ngay lập tức
+    splitGamesByVisibility(localAll.length ? localAll : [...adminAllGames, ...publicGames, ...privateGames]);
+    renderGames();
+
+    // Nếu game công khai thì đồng bộ số lượt chơi mới lên Supabase
+    if (game.visibility === 'public') {
+        try {
+            await fetchWithTimeout(
+                getRestEndpoint(`?id=eq.${encodeURIComponent(game.id)}`),
+                {
+                    method: 'PATCH',
+                    headers: buildSupabaseHeaders(true, 'return=minimal'),
+                    body: JSON.stringify({ plays: nextPlays })
+                },
+                6000
+            );
+        } catch (_) {}
+    }
+}
         window.openPlayer = async function(id, src, bypassMobileWarning = false) {
             const list = src === 'my-games' ? privateGames : (src === 'liked' ? getLikedGamesList() : (isAdminMode ? adminAllGames : publicGames));
             const g = list.find(x => String(x.id) === String(id)) || [...adminAllGames, ...publicGames, ...privateGames, ...readLocalGamesArray()].find(x => String(x.id) === String(id));
@@ -1843,7 +1904,18 @@ if (playerModalEl) {
             } else {
                 setIframeGameSource(document.getElementById('game-player-iframe'), playableCode);
             }
+            if (!playableCode || !playableCode.trim()) {
+                showToast('Trò chơi này chưa có mã nguồn hợp lệ để chạy.', 'error');
+            } else {
+                setIframeGameSource(document.getElementById('game-player-iframe'), playableCode);
+            }
 
+            // Tăng 1 lượt chơi duy nhất cho mỗi tài khoản (từ lần 2 trở đi sẽ bỏ qua)
+            incrementPlayCountOncePerAccount(g);
+
+            startPerfHudIfEnabled();
+            recordDailyGameParticipation();
+            lucide.createIcons();
             startPerfHudIfEnabled();
             recordDailyGameParticipation();
             lucide.createIcons();
@@ -2614,6 +2686,362 @@ if (playerModalEl) {
         refreshStreakBadgeUi();
         lucide.createIcons();
         initAppAndSync(false);
+	// =====================================================================
+// CHUYỂN ĐỔI NGÔN NGỮ ANH - VIỆT (CHỈ DỊCH CÁC TỪ GỐC CỦA GIAO DIỆN)
+// =====================================================================
+const LANG_STORAGE_KEY = "vietgame_ui_lang_v1";
+let currentAppLang = localStorage.getItem(LANG_STORAGE_KEY) === "en" ? "en" : "vi";
+
+const UI_VI_TO_EN = {
+    "Khám phá": "Explore",
+    "Game của tôi": "My Games",
+    "Đang khởi tạo...": "Initializing...",
+    "Thoát Admin": "Exit Admin",
+    "Đang dùng dữ liệu lưu trên máy": "Using local device storage",
+    "Chưa đồng bộ được với bảng games trên Supabase.": "Not yet synced with the games table on Supabase.",
+    "Thử đồng bộ lại": "Retry Sync",
+    "Cài đặt": "Settings",
+    "Sân chơi lập trình Game HTML/JS Indie": "Indie HTML/JS Game Coding Playground",
+    "Chạy an toàn trong Sandbox": "Runs safely in Sandbox",
+    "Lọc nhanh:": "Quick filter:",
+    "Chỉ PC": "PC Only",
+    "Cho xem code": "Allow view code",
+    "Tất cả": "All",
+    "🕹️ Arcade": "🕹️ Arcade",
+    "⚔️ Hành động": "⚔️ Action",
+    "🧩 Giải đố": "🧩 Puzzle",
+    "✨ Khác": "✨ Other",
+    "Hành động": "Action",
+    "Giải đố": "Puzzle",
+    "Khác": "Other",
+    "Sắp xếp theo:": "Sort by:",
+    "Mới cập nhật": "Recently updated",
+    "Mới nhất": "Newest",
+    "Cũ nhất": "Oldest",
+    "Nhiều người thích": "Most liked",
+    "Lượt chơi": "Most played",
+    "Bộ nhớ": "Memory size",
+    "Chữ cái": "Alphabetical",
+    "Bắt buộc tạo tên tác giả mặc định trước khi đăng game.": "You must create a default author name before publishing a game.",
+    "Lưu tên": "Save name",
+    "Bắt buộc tạo để đăng game • Đổi 1 lần/tuần": "Required to publish • Can change once/week",
+    "Đăng Game": "Publish Game",
+    "Chưa có trò chơi nào": "No games yet",
+    "Hãy chia sẻ trò chơi HTML/JS đầu tiên!": "Share your first HTML/JS game!",
+    "Tạo trò chơi ngay": "Create a game now",
+    "Danh sách thành viên & phân quyền (Admin)": "Members & Permissions List (Admin)",
+    "Quản lý Ban/Bỏ Ban, đổi vai trò hoặc sửa/xóa game & ảnh bìa của thành viên.": "Manage Ban/Unban, roles, or edit/delete members' games & cover images.",
+    "Làm mới list": "Refresh list",
+    "Cài đặt & Kết nối": "Settings & Connection",
+    "Âm thanh, FPS/Ping, ID Player & Supabase Storage": "Audio, FPS/Ping, Player ID & Supabase Storage",
+    "Tùy biến màu giao diện": "Customize UI Colors",
+    "Mặc định": "Default",
+    "Màu chủ đạo": "Accent color",
+    "Màu nền tối": "Dark background",
+    "Bật âm thanh trong game": "Enable in-game sound",
+    "Nhập ID Player để đồng bộ & chuyển tài khoản": "Enter Player ID to sync & switch account",
+    "Đồng bộ & Chuyển": "Sync & Switch",
+    "Storage Bucket ảnh bìa": "Cover Image Storage Bucket",
+    "Khôi phục mặc định": "Restore defaults",
+    "Lưu & Áp dụng": "Save & Apply",
+    "Đăng tải Trò chơi mới": "Publish New Game",
+    "Tải lên tệp HTML": "Upload HTML File",
+    "Chèn code mẫu": "Insert sample code",
+    "🍎 Game Hứng Táo (Canvas)": "🍎 Apple Catcher (Canvas)",
+    "🚀 Bắn Phi Thuyền Vũ Trụ": "🚀 Space Shooter",
+    "Tên tác giả hiển thị": "Display author name",
+    "🔒 Từ tác giả mặc định": "🔒 From default author",
+    "Thể loại": "Category",
+    "Chế độ hiển thị": "Visibility",
+    "🌍 Công khai": "🌍 Public",
+    "🔒 Riêng tư": "🔒 Private",
+    "Công khai": "Public",
+    "Riêng tư": "Private",
+    "Màu thể loại mặc định": "Default category color",
+    "Ảnh bìa thẻ game (tùy chọn)": "Game card cover image (optional)",
+    "Chọn ảnh & cắt vùng hiển thị. Không chèn sẽ dùng màu thể loại.": "Pick & crop an image. Uses category color if empty.",
+    "Chọn & cắt ảnh": "Pick & crop image",
+    "Xóa ảnh": "Remove image",
+    "Mô tả ngắn & Hướng dẫn chơi": "Short description & How to play",
+    "1 File HTML": "Single HTML File",
+    "Tách HTML / CSS / JS": "Split HTML / CSS / JS",
+    "Chạy thử": "Run preview",
+    "Màn hình chạy thử trực tiếp": "Live Preview Screen",
+    "Nhấn vào khung hình để điều khiển": "Click inside the frame to control",
+    "Xuất bản Game": "Publish Game",
+    "Chọn phần ảnh bìa muốn chèn": "Select cover image crop area",
+    "Kéo ảnh để căn khung, dùng thanh trượt để thu phóng.": "Drag image to align, use slider to zoom.",
+    "Thu phóng:": "Zoom:",
+    "Áp dụng ảnh": "Apply image",
+    "Thông báo thiết bị di động": "Mobile Device Notice",
+    "Trò này chưa hỗ trợ trên thiết bị di động, bạn có muốn tiếp tục không?": "This game does not support mobile devices yet. Do you want to continue?",
+    "Không, quay lại": "No, go back",
+    "Tiếp tục chơi": "Continue playing",
+    "Mã nguồn HTML/CSS/JS": "HTML/CSS/JS Source Code",
+    "Sao chép": "Copy",
+    "Xác thực quản trị viên": "Admin Authentication",
+    "Mở khóa": "Unlock",
+    "Quản trị viên — Chỉnh sửa trò chơi, ảnh bìa & thông số": "Admin — Edit Game, Cover & Stats",
+    "Chưa có ảnh bìa": "No cover image",
+    "Ảnh bìa của trò chơi (Admin sửa được của mọi người)": "Game Cover Image (Admin can edit anyone's)",
+    "Đổi & cắt ảnh": "Change & crop image",
+    "Tên game": "Game title",
+    "Tên tác giả": "Author name",
+    "Chế độ": "Visibility",
+    "Lượt thích": "Likes",
+    "Mô tả": "Description",
+    "Cho phép xem code": "Allow viewing code",
+    "Hiển thị Memory": "Show Memory",
+    "Hỗ trợ di động": "Mobile support",
+    "Đánh dấu Recorded": "Mark as Recorded",
+    "Mã nguồn HTML/JS": "HTML/JS Source Code",
+    "Hủy": "Cancel",
+    "Lưu thay đổi": "Save changes",
+    "Xóa trò chơi này?": "Delete this game?",
+    "Trò chơi sẽ bị xóa vĩnh viễn khỏi hệ thống.": "This game will be permanently deleted.",
+    "Xóa vĩnh viễn": "Delete permanently",
+    "Chơi ngay": "Play now",
+    "Vừa xong": "Just now",
+    "Ẩn danh": "Anonymous",
+    "Chưa đặt tên": "Untitled",
+    "Trò chơi HTML/JavaScript sáng tạo.": "Creative HTML/JavaScript game.",
+    "Đang đồng bộ...": "Syncing...",
+    "Dùng bản lưu máy": "Using local copy"
+};
+
+const UI_EN_TO_VI = Object.fromEntries(Object.entries(UI_VI_TO_EN).map(([vi, en]) => [en, vi]));
+
+const PLACEHOLDER_VI_TO_EN = {
+    "Tìm kiếm theo tên game hoặc tác giả...": "Search by game title or author...",
+    "Tạo tên tác giả mặc định...": "Create default author name...",
+    "Nhập mật khẩu...": "Enter password..."
+};
+const PLACEHOLDER_EN_TO_VI = Object.fromEntries(Object.entries(PLACEHOLDER_VI_TO_EN).map(([vi, en]) => [en, vi]));
+
+const TITLE_VI_TO_EN = {
+    "Chuỗi ngày tham gia GameStudio (chơi ít nhất 1 trò mỗi ngày để giữ chuỗi)": "GameStudio daily streak (play at least 1 game per day to keep streak)",
+    "Cài đặt": "Settings",
+    "Đồng bộ lại": "Sync again",
+    "Chơi lại": "Restart",
+    "Toàn màn hình": "Fullscreen",
+    "Đóng": "Close",
+    "Sửa game & ảnh bìa": "Edit game & cover",
+    "Xóa": "Delete",
+    "Mục bí mật": "Secret menu",
+    "Đóng không lưu": "Close without saving"
+};
+const TITLE_EN_TO_VI = Object.fromEntries(Object.entries(TITLE_VI_TO_EN).map(([vi, en]) => [en, vi]));
+
+function translateUiDynamicString(str) {
+    if (currentAppLang !== "en") return str;
+    let s = String(str ?? "");
+    if (UI_VI_TO_EN[s]) return UI_VI_TO_EN[s];
+
+    s = s
+        .replace(/^(\d+)\s+ngày$/, "$1 days")
+        .replace(/^(\d+)\s+phút trước$/, "$1 min ago")
+        .replace(/^(\d+)\s+giờ trước$/, "$1 hr ago")
+        .replace(/^(\d+)\s+ngày trước$/, "$1 days ago")
+        .replace(/^(\d+)\s+tháng trước$/, "$1 mo ago")
+        .replace(/^(\d+)\s+năm trước$/, "$1 yr ago")
+        .replace(/^(\d+)\s+thành viên$/, "$1 members")
+        .replace(/^(.+?)\s+•\s+(\d+)\s+dòng$/, "$1 • $2 lines")
+        .replace(/^Đã khóa đổi tên đến\s+(.+)$/, "Name change locked until $1")
+        .replace(/^Supabase OK \((\d+)\)$/, "Supabase OK ($1)")
+        .replace(/^🔥 Chuỗi tham gia tăng lên (\d+) ngày!$/, "🔥 Daily streak increased to $1 days!")
+        .replace(/^Đã lưu tên tác giả:\s*(.+)$/, "Saved author name: $1");
+
+    const toastMap = {
+        "Đã khôi phục màu giao diện mặc định.": "Default UI colors restored.",
+        "Trò chơi này chưa có mã nguồn hợp lệ để chạy.": "This game has no valid source code to run.",
+        "Tác giả đã tắt quyền xem mã nguồn của trò chơi này.": "The author disabled source code viewing for this game.",
+        "Đã sao chép mã nguồn!": "Source code copied!",
+        "Không thể sao chép mã nguồn.": "Could not copy source code.",
+        "Đã bỏ thả tim.": "Unliked.",
+        "Đã thả tim!": "Liked!",
+        "Đã đồng bộ từ Supabase!": "Synced from Supabase!",
+        "Lỗi đồng bộ Supabase, đang dùng bản máy.": "Supabase sync error, using local copy.",
+        "Nhập tên tác giả!": "Please enter an author name!",
+        "Hãy tạo tên tác giả mặc định trước!": "Please create a default author name first!",
+        "Đã điền cấu hình mặc định.": "Default configuration filled.",
+        "Đã bật chế độ Admin!": "Admin mode enabled!",
+        "Đã cập nhật game & ảnh bìa!": "Updated game & cover image!",
+        "Vui lòng nhập tên trò chơi và mã nguồn!": "Please enter game title and source code!",
+        "Tên trò chơi này đã tồn tại trong bộ nhớ, vui lòng đặt tên khác!": "This game title already exists, please choose another!",
+        "Tên game đã bị trùng, hãy đổi tên khác!": "Duplicate game title, please pick another!",
+        "Đã xuất bản trò chơi lên Supabase!": "Game published to Supabase!",
+        "Đã lưu trò chơi riêng tư!": "Private game saved!",
+        "Không thể lưu trò chơi. Vui lòng thử lại.": "Could not save game. Please try again.",
+        "Đã copy ID Player!": "Player ID copied!",
+        "Đã chuyển ID Player!": "Player ID switched!"
+    };
+    return toastMap[s] || s;
+}
+
+function applyLanguageToSubtree(rootEl) {
+    if (!rootEl) return;
+    const isEn = currentAppLang === "en";
+    const textMap = isEn ? UI_VI_TO_EN : UI_EN_TO_VI;
+    const phMap = isEn ? PLACEHOLDER_VI_TO_EN : PLACEHOLDER_EN_TO_VI;
+    const titleMap = isEn ? TITLE_VI_TO_EN : TITLE_EN_TO_VI;
+
+    // 1. Dịch text node thuần (bỏ qua tên game, tên tác giả, mô tả game, code editor)
+    const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+            const p = node.parentElement;
+            if (!p) return NodeFilter.FILTER_REJECT;
+            if (["SCRIPT", "STYLE", "TEXTAREA", "PRE", "CODE"].includes(p.tagName)) return NodeFilter.FILTER_REJECT;
+            if (p.closest("#games-grid h3, #games-grid p, #player-title, #player-author, #source-viewer-panel, .code-editor-wrap")) {
+                return NodeFilter.FILTER_REJECT;
+            }
+            const trimmed = node.nodeValue.trim();
+            if (!trimmed) return NodeFilter.FILTER_REJECT;
+            return NodeFilter.FILTER_ACCEPT;
+        }
+    });
+
+    const nodes = [];
+    let cur;
+    while ((cur = walker.nextNode())) nodes.push(cur);
+
+    nodes.forEach(node => {
+        const raw = node.nodeValue;
+        const trimmed = raw.trim();
+        let translated = textMap[trimmed];
+
+        if (!translated && isEn) {
+            if (/^\d+\s+ngày$/.test(trimmed)) translated = trimmed.replace(/^(\d+)\s+ngày$/, "$1 days");
+            else if (/^\d+\s+phút trước$/.test(trimmed)) translated = trimmed.replace(/^(\d+)\s+phút trước$/, "$1 min ago");
+            else if (/^\d+\s+giờ trước$/.test(trimmed)) translated = trimmed.replace(/^(\d+)\s+giờ trước$/, "$1 hr ago");
+            else if (/^\d+\s+ngày trước$/.test(trimmed)) translated = trimmed.replace(/^(\d+)\s+ngày trước$/, "$1 days ago");
+            else if (/^\d+\s+tháng trước$/.test(trimmed)) translated = trimmed.replace(/^(\d+)\s+tháng trước$/, "$1 mo ago");
+            else if (/^\d+\s+năm trước$/.test(trimmed)) translated = trimmed.replace(/^(\d+)\s+năm trước$/, "$1 yr ago");
+            else if (/^\d+\s+thành viên$/.test(trimmed)) translated = trimmed.replace(/^(\d+)\s+thành viên$/, "$1 members");
+            else if (/•\s*\d+\s+dòng$/.test(trimmed)) translated = trimmed.replace(/(\d+)\s+dòng$/, "$1 lines");
+            else if (trimmed === "bởi") translated = "by";
+            else if (trimmed === "Cập nhật gần nhất:") translated = "Last updated:";
+            else if (trimmed === "Ngày ra mắt:") translated = "Release date:";
+            else if (trimmed === "Game của tôi (") translated = "My Games (";
+            else if (trimmed === "Game đã đăng (") translated = "Published (";
+            else if (trimmed === "Đã tim (") translated = "Liked (";
+            else if (trimmed === "Tên trò chơi") translated = "Game title";
+            else if (trimmed === "Tên mật khẩu...") translated = "Enter password...";
+            else if (trimmed === "Mật khẩu không chính xác.") translated = "Incorrect password.";
+            else if (trimmed === "Bỏ Ban") translated = "Unban";
+        } else if (!translated && !isEn) {
+            if (/^\d+\s+days$/.test(trimmed)) translated = trimmed.replace(/^(\d+)\s+days$/, "$1 ngày");
+            else if (/^\d+\s+min ago$/.test(trimmed)) translated = trimmed.replace(/^(\d+)\s+min ago$/, "$1 phút trước");
+            else if (/^\d+\s+hr ago$/.test(trimmed)) translated = trimmed.replace(/^(\d+)\s+hr ago$/, "$1 giờ trước");
+            else if (/^\d+\s+days ago$/.test(trimmed)) translated = trimmed.replace(/^(\d+)\s+days ago$/, "$1 ngày trước");
+            else if (/^\d+\s+mo ago$/.test(trimmed)) translated = trimmed.replace(/^(\d+)\s+mo ago$/, "$1 tháng trước");
+            else if (/^\d+\s+yr ago$/.test(trimmed)) translated = trimmed.replace(/^(\d+)\s+yr ago$/, "$1 năm trước");
+            else if (/^\d+\s+members$/.test(trimmed)) translated = trimmed.replace(/^(\d+)\s+members$/, "$1 thành viên");
+            else if (/•\s*\d+\s+lines$/.test(trimmed)) translated = trimmed.replace(/(\d+)\s+lines$/, "$1 dòng");
+            else if (trimmed === "by") translated = "bởi";
+            else if (trimmed === "Last updated:") translated = "Cập nhật gần nhất:";
+            else if (trimmed === "Release date:") translated = "Ngày ra mắt:";
+            else if (trimmed === "My Games (") translated = "Game của tôi (";
+            else if (trimmed === "Published (") translated = "Game đã đăng (";
+            else if (trimmed === "Liked (") translated = "Đã tim (";
+            else if (trimmed === "Game title") translated = "Tên trò chơi";
+            else if (trimmed === "Incorrect password.") translated = "Mật khẩu không chính xác.";
+            else if (trimmed === "Unban") translated = "Bỏ Ban";
+        }
+
+        if (translated) {
+            node.nodeValue = raw.replace(trimmed, translated);
+        }
+    });
+
+    // 2. Dịch placeholder và title
+    rootEl.querySelectorAll("[placeholder]").forEach(el => {
+        const ph = el.getAttribute("placeholder");
+        if (phMap[ph]) el.setAttribute("placeholder", phMap[ph]);
+    });
+    rootEl.querySelectorAll("[title]").forEach(el => {
+        const ti = el.getAttribute("title");
+        if (titleMap[ti]) el.setAttribute("title", titleMap[ti]);
+    });
+
+    // 3. Các đoạn HTML có thẻ <strong> lồng bên trong
+    const heroP = document.querySelector("#hero-banner p");
+    if (heroP) {
+        heroP.innerHTML = isEn
+            ? 'Enter HTML/CSS/JS code, choose <strong class="text-slate-200">Public</strong> to sync across devices or <strong class="text-slate-200">Private</strong> in <strong class="text-slate-200">My Games</strong>.'
+            : 'Nhập mã HTML/CSS/JS, chọn chế độ <strong class="text-slate-200">Công khai</strong> để đồng bộ đa thiết bị hoặc <strong class="text-slate-200">Riêng tư</strong> trong <strong class="text-slate-200">Game của tôi</strong>.';
+    }
+
+    const fpsLabel = document.getElementById("cfg-show-fps-ping")?.nextElementSibling;
+    if (fpsLabel) {
+        fpsLabel.innerHTML = isEn
+            ? 'Show <strong class="text-emerald-300">FPS & Ping</strong> while playing'
+            : 'Hiển thị <strong class="text-emerald-300">FPS & Ping</strong> khi chơi';
+    }
+
+    const checkLabels = [
+        ["game-allow-code", 'Allow <strong class="text-white">View Code</strong>', 'Cho <strong class="text-white">Xem Code</strong>'],
+        ["game-show-memory", 'Show <strong class="text-emerald-300">Memory</strong>', 'Hiện <strong class="text-emerald-300">Memory</strong>'],
+        ["game-mobile-support", 'Support <strong class="text-sky-300">mobile devices</strong>', 'Hỗ trợ <strong class="text-sky-300">thiết bị di động</strong>'],
+        ["game-recorded", 'Mark as <strong class="text-fuchsia-300">Recorded</strong>', 'Đánh dấu <strong class="text-fuchsia-300">Recorded</strong>']
+    ];
+    checkLabels.forEach(([id, enHtml, viHtml]) => {
+        const span = document.getElementById(id)?.nextElementSibling;
+        if (span) span.innerHTML = isEn ? enHtml : viHtml;
+    });
+}
+
+function applyAppLanguage(lang) {
+    currentAppLang = lang === "en" ? "en" : "vi";
+    localStorage.setItem(LANG_STORAGE_KEY, currentAppLang);
+    document.documentElement.lang = currentAppLang;
+
+    const btnLabel = document.getElementById("lang-toggle-label");
+    if (btnLabel) btnLabel.textContent = currentAppLang === "en" ? "EN" : "VI";
+
+    applyLanguageToSubtree(document.body);
+}
+
+window.toggleAppLanguage = function() {
+    applyAppLanguage(currentAppLang === "vi" ? "en" : "vi");
+    renderGames();
+    if (typeof isAdminMode !== "undefined" && isAdminMode && typeof renderAdminMembersList === "function") {
+        renderAdminMembersList();
+    }
+    showToast(currentAppLang === "en" ? "Switched language to English" : "Đã chuyển sang Tiếng Việt", "info");
+};
+
+// Tự động dịch khi render lại thẻ game, toast, hoặc mở modal
+const _origShowToast = window.showToast;
+window.showToast = function(message, type = "info") {
+    _origShowToast(translateUiDynamicString(message), type);
+};
+
+const _origRenderGames = window.renderGames;
+window.renderGames = function() {
+    _origRenderGames();
+    applyLanguageToSubtree(document.getElementById("games-grid"));
+    applyLanguageToSubtree(document.getElementById("empty-state"));
+};
+
+const _origUpdateSyncStatus = window.updateSyncStatus;
+window.updateSyncStatus = function(state, text) {
+    _origUpdateSyncStatus(state, translateUiDynamicString(text));
+};
+
+const _origRefreshStreakBadgeUi = window.refreshStreakBadgeUi;
+window.refreshStreakBadgeUi = function() {
+    _origRefreshStreakBadgeUi();
+    applyLanguageToSubtree(document.getElementById("streak-badge"));
+};
+
+const _origRefreshDefaultAuthorUi = window.refreshDefaultAuthorUi;
+window.refreshDefaultAuthorUi = function() {
+    _origRefreshDefaultAuthorUi();
+    applyLanguageToSubtree(document.getElementById("my-games-toolbar"));
+};
+
+// Áp dụng ngôn ngữ đã lưu ngay khi tải trang
+applyAppLanguage(currentAppLang);
     </script>
 </body>
 </html>
