@@ -494,13 +494,6 @@
                         <i data-lucide="file-up" class="w-3.5 h-3.5"></i> <span>Tải lên tệp HTML</span>
                     </button>
                     <div class="relative">
-                        <button type="button" onclick="toggleSampleMenu()" class="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 text-xs font-semibold border border-slate-700">
-                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Chèn code mẫu</span>
-                        </button>
-                        <div id="sample-menu" class="hidden absolute right-0 mt-1.5 w-56 bg-slate-800 border border-slate-700 rounded-xl shadow-xl py-1.5 z-20">
-                            <button type="button" onclick="insertSampleCode('catch')" class="w-full text-left px-3.5 py-2 text-xs hover:bg-slate-700 text-slate-200">🍎 Game Hứng Táo (Canvas)</button>
-                            <button type="button" onclick="insertSampleCode('shooter')" class="w-full text-left px-3.5 py-2 text-xs hover:bg-slate-700 text-slate-200">🚀 Bắn Phi Thuyền Vũ Trụ</button>
-                        </div>
                     </div>
                     <button type="button" onclick="closeEditorModal()" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
                 </div>
@@ -1421,15 +1414,15 @@
                             <div class="relative z-10 flex items-center justify-between">
                                 <span class="text-xs text-slate-200 font-medium truncate max-w-[60%]">bởi <strong>${escapeHtml(g.authorName || 'Ẩn danh')}</strong></span>
                                 <div class="flex items-center gap-2.5 text-xs text-slate-200 bg-slate-950/65 px-2.5 py-1 rounded-lg">
-                                    <span>▶ ${g.plays || 0}</span>
-                                    <span>♥ ${g.likes || 0}</span>
+                                    <span>▶️ ${g.plays || 0}</span>
+                                    <span>❤️ ${g.likes || 0}</span>
                                 </div>
                             </div>
                         </div>
 
                         <div class="p-4">
                             <h3 class="font-bold text-base text-white truncate mb-1">${escapeHtml(g.title)}</h3>
-                            <p class="text-xs text-slate-400 line-clamp-2 min-h-[32px]">${escapeHtml(g.description || 'Trò chơi HTML/JavaScript sáng tạo.')}</p>
+                            <p class="text-xs text-slate-400 line-clamp-2 min-h-[32px]">${escapeHtml(g.description || '')}</p>
                             <div class="mt-3 pt-2.5 border-t border-slate-800/80 text-[11px] text-slate-400 space-y-0.5">
                                 <div>Cập nhật gần nhất: <span class="text-slate-200 font-medium">${formatRelativeTimeVi(g.updatedAt || g.createdAt)}</span></div>
                                 <div>Ngày ra mắt: <span class="text-slate-200 font-medium">${formatRelativeTimeVi(g.createdAt)}</span></div>
@@ -1638,14 +1631,12 @@
         // =====================================================================
         // XỬ LÝ CODE GAME ĐỂ KHÔNG BỊ LỖI MÀN HÌNH ĐEN / CẮT SCRIPT
         // =====================================================================
-        function sanitizeExecutableGameCode(rawCode) {
+        function sanitizeExecutableGameCode(rawCode, targetLang) {
             let code = String(rawCode || '').trim();
             if (!code) return '';
 
-            // 1. Gỡ bọc markdown ```html ... ``` nếu người dùng dán nguyên khối từ AI
             code = code.replace(/^```(?:html|htm)?\s*/i, '').replace(/\s*```$/i, '').trim();
 
-            // 2. Đảm bảo có cấu trúc HTML chuẩn và kích thước viewport đầy đủ trên điện thoại (tránh canvas 0x0 trên Safari iOS)
             if (!/<!doctype\s+html>/i.test(code)) {
                 if (/<html[\s>]/i.test(code)) {
                     code = '<!DOCTYPE html>\n' + code;
@@ -1661,7 +1652,167 @@
                 code = mobileViewportFix + '\n' + code;
             }
 
-            // 3. Chèn shim nhỏ giúp kích hoạt resize/load khi iframe di động vừa hiển thị xong layout & chặn Ctrl+U / chuột phải trong game
+            const lang = (targetLang === 'en' || targetLang === 'vi')
+                ? targetLang
+                : (typeof currentAppLang !== 'undefined' ? currentAppLang : 'vi');
+
+            const autoTranslateHelper = `<script>
+(function(){
+  var TARGET_LANG = ${JSON.stringify(lang)};
+  var CACHE_PREFIX = 'gs_auto_tr_v1_';
+  var pendingMap = Object.create(null);
+
+  function hasLetters(s) {
+    return /[\\p{L}]/u.test(String(s || ''));
+  }
+
+  function isLikelyCodeOrToken(s) {
+    var t = String(s || '').trim();
+    if (!t || t.length > 300) return true;
+    if (/^[0-9\\s:.,/%+-]+$/.test(t)) return true;
+    if (/^(https?:\\/\\/|fps|ping|hp|mp|xp|lv|score|console|canvas|webgl)/i.test(t)) return true;
+    return false;
+  }
+
+  function readCache(srcLang, dstLang, text) {
+    try {
+      var raw = localStorage.getItem(CACHE_PREFIX + srcLang + '_' + dstLang);
+      if (!raw) return null;
+      var obj = JSON.parse(raw);
+      return obj && Object.prototype.hasOwnProperty.call(obj, text) ? obj[text] : null;
+    } catch (_) { return null; }
+  }
+
+  function writeCache(srcLang, dstLang, text, translated) {
+    try {
+      var key = CACHE_PREFIX + srcLang + '_' + dstLang;
+      var obj = JSON.parse(localStorage.getItem(key) || '{}');
+      var keys = Object.keys(obj);
+      if (keys.length > 400) delete obj[keys[0]];
+      obj[text] = translated;
+      localStorage.setItem(key, JSON.stringify(obj));
+    } catch (_) {}
+  }
+
+  function detectLang(text) {
+    return /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(text) ? 'vi' : 'en';
+  }
+
+  function translateText(text, onDone) {
+    var clean = String(text || '').trim();
+    if (!clean || !hasLetters(clean) || isLikelyCodeOrToken(clean)) return;
+
+    var srcLang = detectLang(clean);
+    if (srcLang === TARGET_LANG) return;
+
+    var cached = readCache(srcLang, TARGET_LANG, clean);
+    if (cached) {
+      onDone(cached);
+      return;
+    }
+
+    var reqKey = srcLang + '>' + TARGET_LANG + ':' + clean;
+    if (pendingMap[reqKey]) {
+      pendingMap[reqKey].push(onDone);
+      return;
+    }
+    pendingMap[reqKey] = [onDone];
+
+    var url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=' +
+      srcLang + '&tl=' + TARGET_LANG + '&dt=t&q=' + encodeURIComponent(clean);
+
+    fetch(url)
+      .then(function(r){ return r.json(); })
+      .then(function(data){
+        var out = '';
+        if (Array.isArray(data) && Array.isArray(data[0])) {
+          out = data[0].map(function(part){ return part && part[0] ? part[0] : ''; }).join('');
+        }
+        out = String(out || '').trim();
+        if (out && out !== clean) {
+          writeCache(srcLang, TARGET_LANG, clean, out);
+          var waiters = pendingMap[reqKey] || [];
+          delete pendingMap[reqKey];
+          waiters.forEach(function(cb){ try { cb(out); } catch(_){} });
+        } else {
+          delete pendingMap[reqKey];
+        }
+      })
+      .catch(function(){ delete pendingMap[reqKey]; });
+  }
+
+  function translateDom(root) {
+    if (!root || !document.body) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function(node) {
+        var p = node.parentElement;
+        if (!p) return NodeFilter.FILTER_REJECT;
+        if (/^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA|CODE|PRE)$/i.test(p.tagName)) return NodeFilter.FILTER_REJECT;
+        var v = node.nodeValue;
+        if (!v || !v.trim()) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var nodes = [];
+    var n;
+    while ((n = walker.nextNode())) nodes.push(n);
+    nodes.forEach(function(node) {
+      var orig = node.nodeValue;
+      var trimmed = orig.trim();
+      translateText(trimmed, function(translated) {
+        if (node.nodeValue && node.nodeValue.indexOf(trimmed) !== -1) {
+          node.nodeValue = node.nodeValue.replace(trimmed, translated);
+        }
+      });
+    });
+  }
+
+  // Dịch chữ vẽ trên Canvas (fillText / strokeText)
+  if (window.CanvasRenderingContext2D) {
+    ['fillText', 'strokeText'].forEach(function(method) {
+      var origFn = CanvasRenderingContext2D.prototype[method];
+      if (!origFn) return;
+      CanvasRenderingContext2D.prototype[method] = function(text, x, y, maxWidth) {
+        var raw = String(text ?? '');
+        var clean = raw.trim();
+        if (clean && hasLetters(clean) && !isLikelyCodeOrToken(clean)) {
+          var srcLang = detectLang(clean);
+          if (srcLang !== TARGET_LANG) {
+            var cached = readCache(srcLang, TARGET_LANG, clean);
+            if (cached) {
+              return maxWidth !== undefined
+                ? origFn.call(this, raw.replace(clean, cached), x, y, maxWidth)
+                : origFn.call(this, raw.replace(clean, cached), x, y);
+            }
+            translateText(clean, function(){});
+          }
+        }
+        return maxWidth !== undefined
+          ? origFn.call(this, text, x, y, maxWidth)
+          : origFn.call(this, text, x, y);
+      };
+    });
+  }
+
+  function startObserver() {
+    translateDom(document.body);
+    if (!window.MutationObserver) return;
+    var timer = null;
+    var obs = new MutationObserver(function() {
+      clearTimeout(timer);
+      timer = setTimeout(function(){ translateDom(document.body); }, 120);
+    });
+    obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startObserver);
+  } else {
+    startObserver();
+  }
+})();
+<\/script>`;
+
             const bootHelper = `<script>
 (function(){
   document.addEventListener('keydown', function(e){
@@ -1685,15 +1836,15 @@
 })();
 <\/script>`;
 
+            const injected = autoTranslateHelper + '\n' + bootHelper;
             if (/<\/body>/i.test(code)) {
-                code = code.replace(/<\/body>/i, bootHelper + '\n</body>');
+                code = code.replace(/<\/body>/i, injected + '\n</body>');
             } else {
-                code += '\n' + bootHelper;
+                code += '\n' + injected;
             }
             return code;
         }
-
-        let activeIframeBlobUrl = null;
+	let activeIframeBlobUrl = null;
         function setIframeGameSource(iframeEl, rawCode) {
             if (!iframeEl) return;
             if (activeIframeBlobUrl) {
@@ -1706,8 +1857,8 @@
                 iframeEl.src = 'about:blank';
                 return;
             }
-            const prepared = sanitizeExecutableGameCode(cleanRaw);
-            // Xóa trước để reset toàn bộ JS context cũ rồi nạp qua Blob URL tạm thời và thu hồi ngay sau onload
+            const activeLang = typeof currentAppLang !== 'undefined' ? currentAppLang : 'vi';
+            const prepared = sanitizeExecutableGameCode(cleanRaw, activeLang);
             iframeEl.removeAttribute('srcdoc');
             iframeEl.src = 'about:blank';
             requestAnimationFrame(() => {
@@ -2690,7 +2841,8 @@ async function incrementPlayCountOncePerAccount(game) {
 // CHUYỂN ĐỔI NGÔN NGỮ ANH - VIỆT (CHỈ DỊCH CÁC TỪ GỐC CỦA GIAO DIỆN)
 // =====================================================================
 const LANG_STORAGE_KEY = "vietgame_ui_lang_v1";
-let currentAppLang = localStorage.getItem(LANG_STORAGE_KEY) === "en" ? "en" : "vi";
+const savedLang = localStorage.getItem(LANG_STORAGE_KEY);
+let currentAppLang = savedLang === "vi" ? "vi" : "en";
 
 const UI_VI_TO_EN = {
     "Khám phá": "Explore",
@@ -2746,7 +2898,6 @@ const UI_VI_TO_EN = {
     "Lưu & Áp dụng": "Save & Apply",
     "Đăng tải Trò chơi mới": "Publish New Game",
     "Tải lên tệp HTML": "Upload HTML File",
-    "Chèn code mẫu": "Insert sample code",
     "🍎 Game Hứng Táo (Canvas)": "🍎 Apple Catcher (Canvas)",
     "🚀 Bắn Phi Thuyền Vũ Trụ": "🚀 Space Shooter",
     "Tên tác giả hiển thị": "Display author name",
@@ -3007,15 +3158,16 @@ window.toggleAppLanguage = function() {
     if (typeof isAdminMode !== "undefined" && isAdminMode && typeof renderAdminMembersList === "function") {
         renderAdminMembersList();
     }
+    // Tự động dịch lại game đang mở / đang chạy thử theo ngôn ngữ vừa chọn
+    if (typeof currentPlayingGame !== "undefined" && currentPlayingGame && !document.getElementById("player-modal")?.classList.contains("hidden")) {
+        setIframeGameSource(document.getElementById("game-player-iframe"), currentPlayingGame.code || "");
+    }
+    if (!document.getElementById("editor-modal")?.classList.contains("hidden") && typeof compileFinalHtml === "function") {
+        const previewCode = compileFinalHtml();
+        if (previewCode) setIframeGameSource(document.getElementById("preview-iframe"), previewCode);
+    }
     showToast(currentAppLang === "en" ? "Switched language to English" : "Đã chuyển sang Tiếng Việt", "info");
 };
-
-// Tự động dịch khi render lại thẻ game, toast, hoặc mở modal
-const _origShowToast = window.showToast;
-window.showToast = function(message, type = "info") {
-    _origShowToast(translateUiDynamicString(message), type);
-};
-
 const _origRenderGames = window.renderGames;
 window.renderGames = function() {
     _origRenderGames();
